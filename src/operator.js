@@ -151,7 +151,33 @@ export function createOperator(scene, keyboard, visorCenter) {
     lock.rotation.set(Math.PI - .25, 0, i * .081);
     head.add(lock);
   }
-  head.add(box(.067, .045, .049, mat(0xb54634), -.144, .098, -.053));
+  head.add(box(.067, .045, .049, mat(0xb54634), -.075, .235, -.09));
+
+  // A fine grey seam separates the black headband from the dark hair.
+  const phoneBlack = mat(0x161517, { roughness: .92 });
+  const phoneEdge = mat(0x737780);
+  const foam = mat(0xe0742a, { roughness: 1 });
+  const headBand = new THREE.Mesh(new THREE.TorusGeometry(.185, .021, 6, 20, Math.PI), phoneBlack);
+  headBand.position.set(0, .111, .009);
+  headBand.castShadow = true;
+  head.add(headBand);
+  const headBandEdge = new THREE.Mesh(new THREE.TorusGeometry(.202, .009, 5, 20, Math.PI), phoneEdge);
+  headBandEdge.position.copy(headBand.position);
+  head.add(headBandEdge);
+  const cupShape = new THREE.CylinderGeometry(.065, .065, .048, 14);
+  const padShape = new THREE.TorusGeometry(.061, .021, 6, 14);
+  for (const sx of [-1, 1]) {
+    const cup = new THREE.Mesh(cupShape, phoneBlack);
+    cup.position.set(sx * .178, .101, -.005);
+    cup.rotation.z = Math.PI / 2;
+    cup.castShadow = true;
+    head.add(cup);
+    const pad = new THREE.Mesh(padShape, foam);
+    pad.position.set(sx * .193, .101, -.005);
+    pad.rotation.y = Math.PI / 2;
+    pad.castShadow = true;
+    head.add(pad);
+  }
 
   // ---------------- arms: shoulder -> elbow -> wrist -> fingers ----------------
   function makeArm(side) {
@@ -221,7 +247,7 @@ export function createOperator(scene, keyboard, visorCenter) {
     visorCenter.getWorldPosition(toMecha).sub(group.position);
     const turn = state.lookAtMecha * (Math.atan2(-toMecha.x, -toMecha.z) - group.rotation.y);
     torso.rotation.y = turn * .32;
-    head.rotation.set(rest.head.x + state.headUp * .52, turn * .68, state.lookAtMecha * .06, "YXZ");
+    head.rotation.set(rest.head.x + state.headUp * .556, turn * .68, state.lookAtMecha * .06, "YXZ");
 
     for (const [arm, restS, restE, phase] of [
       [armL, rest.shoulderL, rest.elbowL, 0],

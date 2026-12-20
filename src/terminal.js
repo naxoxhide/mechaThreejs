@@ -31,8 +31,8 @@ function box(w, h, d, material, x = 0, y = 0, z = 0) {
 export function createTerminal(scene) {
   const group = new THREE.Group();
   group.position.copy(groundPoint(ANCHORS.terminal.r, ANCHORS.terminal.f));
-  // The screen normal projects down and right, toward the operator.
-  group.rotation.y = 77 * Math.PI / 180;
+  // The screen and the substation cabinet doors both face +X.
+  group.rotation.y = Math.PI / 2;
   group.scale.setScalar(1.64);
   scene.add(group);
 

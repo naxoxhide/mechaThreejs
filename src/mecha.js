@@ -293,8 +293,8 @@ export function createMecha(scene, cableEnds) {
     torso.rotation.y = rest.torso.y + w * 0.06;
     neck.rotation.x = rest.neck.x - w * 0.15 + j * 0.08;
     // Follow the operator on the far side of the keyboard.
-    head.rotation.x = rest.head.x + state.headTurn * .543;
-    head.rotation.y = -.104 + state.headTurn * .419 + v * .5;
+    head.rotation.x = rest.head.x + state.headTurn * .568;
+    head.rotation.y = -.104 + state.headTurn * .477 + v * .5;
     armR.shoulder.rotation.x = rest.shoulderR.x - j * 0.5;
     armR.shoulder.rotation.z = rest.shoulderR.z + j * .25;
     armR.shoulder.position.y = 1.14 + .18 * j + .085 * w;

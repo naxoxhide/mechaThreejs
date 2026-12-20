@@ -192,20 +192,20 @@ function helmet(head, part, paint) {
   part(head, 0, iron, -.584, .379, .349, .093, .12, .038);
   part(head, 2, trim, -.603, .59, .069, .154, .013, .337, -.1);
   part(head, 2, dark, -.603, .597, .069, .071, .015, .253, -.1);
-  // Mount the pivot on the outer face to clear the girder as the head rises.
+  // The shaft runs aft along the outside of the receiver, not out from the temple.
   const pivot = vec(-.73, .345, -.02);
   part(head, 1, dark, pivot.x, pivot.y, pivot.z, .165, .165, .088, 0, Math.PI / 2);
   part(head, 1, trim, pivot.x - .046, pivot.y, pivot.z, .123, .123, .023, 0, Math.PI / 2);
   part(head, 1, graphite, pivot.x - .061, pivot.y, pivot.z, .066, .066, .018, 0, Math.PI / 2);
   const mast = new THREE.Group();
-  mast.position.copy(pivot);
-  mast.quaternion.setFromUnitVectors(vec(0, 0, 1), vec(-.7, .32, -.64).normalize());
+  mast.position.set(pivot.x - .05, pivot.y, pivot.z - .045);
+  mast.quaternion.setFromUnitVectors(vec(0, 0, 1), vec(-.084, .018, -1).normalize());
   head.add(mast);
   part(mast, 1, iron, 0, 0, .113, .101, .101, .17);
   part(mast, 1, trim, 0, 0, .193, .108, .108, .039);
-  const tip = .6, stem = tip - .2;
+  const tip = .5, stem = tip - .2;
   part(mast, 1, graphite, 0, 0, tip - stem / 2, .074, .074, stem);
-  part(mast, 1, 0xb5bac1, .029, .016, tip - stem / 2, .035, .035, stem);
+  part(mast, 1, 0xc8cbd4, .012, .031, tip - stem / 2, .035, .035, stem);
   part(mast, 1, trim, 0, 0, tip, .089, .089, .082);
 }
 

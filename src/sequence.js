@@ -13,7 +13,7 @@
 //
 import { BAY_ID } from './bay.js';
 
-const LOOP = 24;
+export const LOOP = 24;
 const SYNC_START = 15.2, SYNC_END = 18.1;
 
 const clamp01 = (v) => Math.max(0, Math.min(1, v));

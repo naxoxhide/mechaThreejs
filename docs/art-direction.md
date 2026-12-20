@@ -4,7 +4,7 @@
 atmósfera HD-2D, retrofuturismo isométrico melancólico y Gaussian Splatting
 3D híbrido.
 
-![Hangar 03: el mecha arrodillado devuelve la mirada a la chica](referencias/21-anden.png)
+![Hangar 03: el mecha arrodillado devuelve la mirada a la chica](referencias/27-mirada.png)
 
 ## Cómo pedir este estilo en otra escena
 
@@ -71,8 +71,8 @@ Estas vistas documentan el giro del puesto antes de compactarlo.
 | [Vertical · 21 s](referencias/17-vertical.png) | La mochila queda dentro del encuadre, aunque la caja de chatarra se recorta. |
 | [Horizontal · 16,85 s](referencias/18-horizontal.png) | Movimiento reducido: ambos pares del visor avanzan y el centro aún está oscuro. |
 
-**Séptima iteración — andén y puesto compacto.** Usar estas vistas como
-referencia actual para la escala del primer plano y la silueta de la antena.
+**Séptima iteración — andén y puesto compacto.** Referencia de escala
+antes del giro del puesto y del cambio de dirección de la antena.
 
 | Momento | Qué observar |
 | --- | --- |
@@ -81,6 +81,19 @@ referencia actual para la escala del primer plano y la silueta de la antena.
 | [Mirada · 21 s](referencias/21-anden.png) | Terreno detrás de los talones y cinco mangueras ajustadas al lateral del pedestal. |
 | [Vertical · 3,2 s](referencias/22-vertical.png) | La silueta de la operadora queda dentro del plano, con los pies sobre las losas. |
 | [Horizontal · 16,85 s](referencias/23-horizontal.png) | Encuadre móvil con movimiento reducido y el visor a medio encender. |
+
+**Octava iteración — alineación y fauna.** Estas son las vistas actuales.
+Para reproducir las poses de la fauna se usó la semilla 843 en la primera
+vuelta de `createWildlife`; en la escena se elige una semilla por sesión.
+
+| Momento | Qué observar |
+| --- | --- |
+| [Tecleo · 3,2 s](referencias/24-auriculares.png) | Diadema negra, espuma naranja y manos sobre las teclas. |
+| [Fauna · 3,52 s](referencias/25-fauna.png) | Mariposa en el pasto izquierdo y ardilla en el claro junto al pilar del 03. |
+| [Giro · 18,48 s](referencias/26-antena.png) | Punto de mayor proximidad entre el remate y el cable de la grúa. |
+| [Mirada · 21 s](referencias/27-mirada.png) | El marco del CRT sigue la misma diagonal que las rejillas del gabinete. |
+| [Vertical · 4,3 s](referencias/28-vertical.png) | La ardilla queda entre el codo y el pilar; la mochila sigue dentro del plano. |
+| [Horizontal · 16,85 s](referencias/29-horizontal.png) | Movimiento reducido con la mariposa posada y las franjas encendiéndose. |
 
 ## Receta técnica reutilizable
 
@@ -161,13 +174,26 @@ adaptable para el móvil.
 - **Atrezo del armario**: una caja de chapa abierta con tubos, placas y
   ejes usados sustituye al monitor auxiliar. El único CRT es el azul.
 
-## Mecha: casco, cabina y acabado (iteraciones 4 a 7)
+## Fauna ambiental
+
+- **Mariposa**: alas crema con borde oscuro. Alza el vuelo desde el pasto
+  izquierdo, planea y regresa a su punto de partida. Variar la curva y los
+  tiempos por vuelta, nunca por fotograma.
+- **Ardilla**: pelaje castaño, pecho claro y cola curvada. Se asoma cuatro
+  segundos una vez por vuelta, empezando entre los 1,5 y los 10,5 s. Primero
+  aparecen las orejas, luego la cabeza gira hacia los protagonistas.
+- Antes de los 15 s la ardilla ya se ha escondido y la mariposa está posada.
+  Con movimiento reducido, conservar la asomada lenta sin sacudidas y la
+  mariposa en reposo. El reloj del hangar es el único que mueve la fauna.
+
+## Mecha: casco, cabina y acabado (iteraciones 4 a 8)
 
 - **Casco compacto**: nuca redondeada, placas laterales marfil inclinadas
   hacia dentro y una
   **franja dorsal azul-violeta** que baja desde la coronilla hacia el frente.
 - **Antena única**: el pivote va en el lateral de la caja de la sien del
-  «03». La varilla grafito apunta hacia atrás y afuera. Mide 0,60 unidades
+  «03». La varilla grafito apunta hacia la nuca, casi paralela al eje
+  longitudinal del casco (−Z local). Mide 0,50 unidades
   locales hasta el centro del remate. Al girar la cabeza debe quedar una
   franja de fondo entre la punta, la viga y el cable del puente grúa.
 - **Máscara grafito saliente** con **mentón en V**: proyecta volumen por
@@ -223,12 +249,14 @@ adaptable para el móvil.
   gancho enmarcan la cabeza desde arriba sin cruzarla.
 - **Pantalla CRT**: en escritorio (1440 × 900), centro en **x ≈ 56 %, y ≈ 72 %**.
   La diagonal del visor conduce a la pantalla y de ahí a las manos.
-- **Consola en tres cuartos**: el puesto gira 77° respecto
-  a la quinta iteración. La pantalla mira hacia abajo a la derecha en el
+- **Consola en tres cuartos**: giro de 90° sobre Y; tanto el cristal como
+  la puerta del gabinete miran a +X, hacia abajo a la derecha en el
   encuadre. Se ven la tapa y el costado izquierdo con rejillas. Los pilotos
   ocupan el extremo izquierdo del teclado. El tablero mide 1,40 unidades
   locales de ancho; el CRT conserva el 91 % del tamaño de la sexta versión.
   Solo el monitor y su luz cambian de escala, no las teclas ni las manos.
+- **Auriculares retro**: cascos negros y espuma naranja mate `#e0742a`.
+  Un canto gris separa la diadema del pelo. Todo gira con la cabeza.
 - **Operadora a la derecha de la pantalla**: colocarla respecto a las teclas,
   no a la cámara. Lleva en la mochila un **arma compacta estilo AK-47U en
   diagonal**: cañón corto sobre el hombro derecho, culata abajo-izquierda, dos
@@ -297,7 +325,11 @@ rebotes difusos, nunca como disco solar ni flare.
 - [ ] La marca "03" se reconoce como numeración de bahía desgastada (trazo
       roto, óxido) sin competir con el visor en atención; comparte el stencil
       de 9 × 7 con el «03» blanco mate de la hombrera visible.
-- [ ] El pupitre mira abajo a la derecha y la operadora no oculta el CRT.
+- [ ] La diadema sigue la cabeza y la almohadilla naranja se distingue
+      en el tecleo y al levantar la vista.
+- [ ] El vuelo varía entre ciclos, la ardilla se asoma una sola vez en cada
+      vuelta y la fauna no interrumpe el encendido ni la mirada.
+- [ ] El pupitre es paralelo al gabinete y la operadora no oculta el CRT.
       Las **5 mangueras** se mantienen conectadas por dentro de la cabina
       y a la regleta incluso al elevarse el torso.
 - [ ] El arma en la mochila se lee como **arma en diagonal** (cañón corto

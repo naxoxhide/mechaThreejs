@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { SERVICE_DECK_Y } from './scene.js';
 import { createSplats } from './splats.js';
 import { forEachBayPixel } from './bay.js';
+import { createWildlife } from './wildlife.js';
 
 const { sin, cos, PI } = Math;
 const PLATFORM_EXTENSION = 1;
@@ -611,8 +612,10 @@ export function createHangar(scene, camera) {
   }
   scene.add(splats.build());
   const drift = dust(scene, random);
+  const wildlife = createWildlife(scene);
   return (time, reduced) => {
     wind.value = reduced ? 0 : time;
     drift(reduced ? 0 : time);
+    wildlife(time, reduced);
   };
 }
