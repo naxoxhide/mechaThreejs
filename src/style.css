@@ -1,0 +1,45 @@
+/* despertar-mecha — lienzo a pantalla completa, sin UI superpuesta.
+   La escena es la protagonista: solo existe el canvas. */
+
+:root {
+  --bg: #0d1413; /* verde petróleo casi negro, coherente con las sombras */
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+body {
+  /* 100dvh cubre barras dinámicas en móvil; fallback a vh */
+  height: 100vh;
+  height: 100dvh;
+  /* neutro: sin acentos de selección ni cursor decorativo */
+  cursor: default;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+#scene {
+  display: block;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  /* Con viewport-fit=cover el canvas cubre el notch; no hay UI que
+     proteger con safe-area, así que ocupa la pantalla completa. */
+  /* clave del look HD-2D: upscale nearest del render a 1/3 */
+  image-rendering: pixelated;
+  image-rendering: crisp-edges; /* Firefox antiguo */
+  touch-action: none; /* sin gestos del navegador sobre el canvas */
+  outline: none;
+}
+
+::selection {
+  background: transparent;
+  color: inherit;
+}
