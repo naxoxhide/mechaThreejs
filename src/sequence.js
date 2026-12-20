@@ -14,6 +14,7 @@
 import { BAY_ID } from './bay.js';
 
 const LOOP = 24;
+const SYNC_START = 15.2, SYNC_END = 18.1;
 
 const clamp01 = (v) => Math.max(0, Math.min(1, v));
 const ramp = (t, a, b) => clamp01((t - a) / (b - a));
@@ -54,27 +55,19 @@ export function createSequence({ mecha, operator, terminal }) {
     }
     O.enter = pulse(tl, 13.45, 13.59, 13.65, 13.85);
     if (tl > 13.6) T.code += "\n> boot()";
-    if (tl > 15.2) T.code += "\nSYNC " + Math.floor(100 * ramp(tl, 15.2, 18.1)) + "%";
-    if (tl > 18.1) T.code += "\nONLINE";
+    if (tl > SYNC_START) T.code += "\nSYNC " + Math.floor(100 * ramp(tl, SYNC_START, SYNC_END)) + "%";
+    if (tl > SYNC_END) T.code += "\nONLINE";
 
     // -------- mecha visor segments --------
-    M.visor[0] = M.visor[1] = M.visor[2] = M.visor[3] = M.visor[4] = 0;
-    // attempt 1: segs 0-1 gutter 6.4-7.6 then die
+    // Neither failed attempt reaches the center. On retry the inner pair lags.
     const f1 = pulse(tl, 6.4, 6.7, 7.3, 7.8);
-    M.visor[0] = f1 * (0.4 + 0.6 * Math.abs(Math.sin(tl * 23)));
-    M.visor[1] = f1 * 0.6 * Math.abs(Math.sin(tl * 31 + 1));
-    // attempt 2: segs 0-2 flare with the jerk 9-10.5, sag kills them
-    const f2 = pulse(tl, 9.0, 9.3, 10.2, 10.8);
-    M.visor[0] = Math.max(M.visor[0], f2 * 0.9);
-    M.visor[1] = Math.max(M.visor[1], f2 * (0.5 + 0.5 * Math.sin(tl * 40)));
-    M.visor[2] = f2 * 0.5;
-    // wake sequence 15+: segments latch on one by one, then stable
-    for (let i = 0; i < 5; i++) {
-      const on = smooth(tl, 15.2 + i * 0.55, 15.8 + i * 0.55);
-      const bootFlicker = on < 1 ? Math.abs(Math.sin(tl * 35 + i * 7)) : 1;
-      M.visor[i] = Math.max(M.visor[i], on * bootFlicker);
-      if (reduced) M.visor[i] = Math.max(on, i < 2 ? f1 * .29 : 0, i < 3 ? f2 * .49 : 0);
-    }
+    const outerF1 = reduced ? f1 * .4 : f1 * (0.4 + 0.6 * Math.abs(Math.sin(tl * 23)));
+    const outerF2 = pulse(tl, 9, 9.3, 10.2, 10.8) * (reduced ? .45 : .9);
+    const innerF2 = pulse(tl, 9.32, 9.68, 10.1, 10.54) * (reduced ? .32 : .52 + .28 * Math.sin(tl * 40));
+    // Both lenses share the same three overlapping ramps, independent of FPS.
+    M.visor[0] = M.visor[4] = Math.max(outerF1, outerF2, smooth(tl, SYNC_START, 16.53));
+    M.visor[1] = M.visor[3] = Math.max(innerF2, smooth(tl, 16, 17.34));
+    M.visor[2] = smooth(tl, 16.98, SYNC_END);
 
     // -------- mecha body --------
     M.jerk = pulse(tl, 9.15, 9.3, 9.8, 10.4); // shoulder tirón on attempt 2

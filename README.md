@@ -7,7 +7,7 @@ operadora intenta reactivar un robot desde un terminal CRT. Tras dos intentos
 fallidos, el mecha se incorpora sobre una rodilla y la mira. La escena se
 reproduce automáticamente en un ciclo de 24 segundos.
 
-![El mecha despierta en el Hangar 03](docs/referencias/08-hangar-03.png)
+![El mecha despierta en el Hangar 03](docs/referencias/21-anden.png)
 
 ## Ejecutar en local
 

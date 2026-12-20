@@ -1,8 +1,5 @@
-import { groundPoint, ANCHORS } from "./scene.js";
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
-
-const FACE_CAMERA = Math.atan2(0.612, 0.79);
 
 const COL = {
   hair: 0x241d22,
@@ -34,12 +31,15 @@ function box(w, h, d, material, x = 0, y = 0, z = 0) {
   return m;
 }
 
-export function createOperator(scene) {
+export function createOperator(scene, keyboard, visorCenter) {
   const group = new THREE.Group();
-  group.position.copy(groundPoint(ANCHORS.operator.r, ANCHORS.operator.f));
-  group.rotation.y = FACE_CAMERA + .643;
+  // Stand on the right of the screen and lean back toward the middle keys.
+  keyboard.localToWorld(group.position.set(.195, 0, .486));
+  group.position.y = 0;
+  group.rotation.y = keyboard.parent.rotation.y + .34;
   group.scale.setScalar(1.67);
   scene.add(group);
+  const toMecha = new THREE.Vector3();
 
   const hair = mat(COL.hair);
   const skin = mat(COL.skin);
@@ -99,11 +99,12 @@ export function createOperator(scene) {
   const band = mat(0x92744b);
   const rimSteel = mat(0x646967);
   const rifle = new THREE.Group();
-  rifle.position.set(.038, .265, .303);
-  rifle.rotation.z = -.56;
+  rifle.position.set(.034, .23, .303);
+  rifle.rotation.z = -.87;
   torso.add(rifle);
-  rifle.add(box(.038, .244, .041, gunmetal, 0, .463, 0));
-  rifle.add(box(.054, .084, .055, gunmetal, 0, .572, 0));
+  rifle.add(box(.038, .28, .041, gunmetal, 0, .481, 0));
+  rifle.add(box(.054, .084, .055, gunmetal, 0, .608, 0));
+  rifle.add(box(.014, .208, .014, rimSteel, .016, .482, .018));
   rifle.add(box(.052, .035, .042, gunmetal, -.036, .492, 0));
   rifle.add(box(.081, .191, .072, wood, 0, .314, 0));
   rifle.add(box(.035, .204, .063, gunmetal, -.042, .325, 0));
@@ -216,22 +217,22 @@ export function createOperator(scene) {
     const off = state.handsOff;
 
     torso.rotation.x = rest.torso.x + Math.sin(t * 1.7) * .012 * br + off * .16;
-    torso.rotation.y = -state.lookAtMecha * .081;
-
-    head.rotation.x = rest.head.x + state.headUp * .55;
-    head.rotation.y = -state.lookAtMecha * .13;
-    head.rotation.z = state.lookAtMecha * 0.06;
+    // Share the turn between her shoulders and neck once the visor comes up.
+    visorCenter.getWorldPosition(toMecha).sub(group.position);
+    const turn = state.lookAtMecha * (Math.atan2(-toMecha.x, -toMecha.z) - group.rotation.y);
+    torso.rotation.y = turn * .32;
+    head.rotation.set(rest.head.x + state.headUp * .52, turn * .68, state.lookAtMecha * .06, "YXZ");
 
     for (const [arm, restS, restE, phase] of [
       [armL, rest.shoulderL, rest.elbowL, 0],
       [armR, rest.shoulderR, rest.elbowR, 2.1],
     ]) {
       const lift = .5 + .5 * Math.sin(t * 22 + phase);
-      arm.shoulder.rotation.x = restS.x + Math.sin(t * 6 + phase) * .072 * ty - off * .46;
+      arm.shoulder.rotation.x = restS.x + Math.sin(t * 6 + phase) * .03 * ty - off * .4;
       arm.shoulder.rotation.z = restS.z + Math.sin(t * 4.4 + phase) * 0.02 * ty;
-      arm.elbow.rotation.x = restE.x + lift * .133 * ty + off * .555;
+      arm.elbow.rotation.x = restE.x + lift * .045 * ty + off * .63;
       arm.elbow.rotation.y = Math.sin(t * 5 + phase) * .155 * ty;
-      arm.wrist.rotation.x = .232 + lift * .155 * ty - off * .3 - (arm === armR ? .205 * state.enter : 0);
+      arm.wrist.rotation.x = .232 + lift * .077 * ty - off * .3 - (arm === armR ? .114 * state.enter : 0);
       for (let i = 0; i < arm.fingers.length; i++) {
         const press = keyNoise(t + phase, i) * ty;
         arm.fingers[i].position.y = -0.04 - press * 0.018;

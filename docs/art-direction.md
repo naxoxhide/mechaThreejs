@@ -4,7 +4,7 @@
 atmósfera HD-2D, retrofuturismo isométrico melancólico y Gaussian Splatting
 3D híbrido.
 
-![Hangar 03: el mecha arrodillado devuelve la mirada a la chica](referencias/08-hangar-03.png)
+![Hangar 03: el mecha arrodillado devuelve la mirada a la chica](referencias/21-anden.png)
 
 ## Cómo pedir este estilo en otra escena
 
@@ -48,6 +48,39 @@ doble visor turquesa y la numeración «03» pintada (hombrera y hangar).
 | --- | --- |
 | [Reposo · ~3,2 s](referencias/07-casco.png) | Casco compacto con nuca redondeada, doble visor turquesa menta y hombrera con «03» en blanco mate. |
 | [Mirada · ~21 s](referencias/08-hangar-03.png) | La mirada del mecha junto al letrero «03» del hangar, mismo stencil que la hombrera. |
+
+**Quinta iteración — cabina y comunicaciones.** La cuarta conserva el casco
+sin antena y la consola frontal para comparar con la versión actual.
+
+| Momento | Qué observar |
+| --- | --- |
+| [Tecleo · 3,2 s](referencias/09-cabina.png) | Antena, cinco conexiones bajo la cabina y CRT en tres cuartos. |
+| [Primer intento · 6,89 s](referencias/10-extremos.png) | Solo brillan los extremos de las dos bandas. |
+| [Sincronización · 16,85 s](referencias/11-sincronizacion.png) | Los pares interiores se iluminan y el centro sigue oscuro. |
+| [Mirada · 21 s](referencias/12-encendido.png) | Visor completo, mangueras tensas y giro de la operadora hacia el visor. |
+| [Vertical · 21 s](referencias/13-vertical.png) | Mantener en cuadro la mano apoyada y el costado derecho de la consola. |
+
+**Sexta iteración — nueva orientación del puesto y cableado interno.**
+Estas vistas documentan el giro del puesto antes de compactarlo.
+
+| Momento | Qué observar |
+| --- | --- |
+| [Tecleo · 3,2 s](referencias/14-puesto.png) | El CRT mira a la derecha; se ven su costado izquierdo, las manos y los pilotos. |
+| [Tirón · 9,76 s](referencias/15-cabina.png) | El hombro sube sin arrastrar las mangueras; las salidas siguen al pecho. |
+| [Mirada · 21 s](referencias/16-mirada.png) | La antena apunta hacia la nuca y el visor sigue la nueva posición de la chica. |
+| [Vertical · 21 s](referencias/17-vertical.png) | La mochila queda dentro del encuadre, aunque la caja de chatarra se recorta. |
+| [Horizontal · 16,85 s](referencias/18-horizontal.png) | Movimiento reducido: ambos pares del visor avanzan y el centro aún está oscuro. |
+
+**Séptima iteración — andén y puesto compacto.** Usar estas vistas como
+referencia actual para la escala del primer plano y la silueta de la antena.
+
+| Momento | Qué observar |
+| --- | --- |
+| [Tecleo · 3,2 s](referencias/19-puesto-compacto.png) | Tablero más estrecho, manos sobre las teclas y accesorio centrado en la mochila. |
+| [Giro · 18,3 s](referencias/20-antena.png) | En el punto más próximo al cable del puente grúa, la punta aún se distingue del fondo. |
+| [Mirada · 21 s](referencias/21-anden.png) | Terreno detrás de los talones y cinco mangueras ajustadas al lateral del pedestal. |
+| [Vertical · 3,2 s](referencias/22-vertical.png) | La silueta de la operadora queda dentro del plano, con los pies sobre las losas. |
+| [Horizontal · 16,85 s](referencias/23-horizontal.png) | Encuadre móvil con movimiento reducido y el visor a medio encender. |
 
 ## Receta técnica reutilizable
 
@@ -122,17 +155,35 @@ adaptable para el móvil.
   del mecha al incorporarse**: los haces se disponen a los lados del recorrido
   de la cabeza, nunca delante del visor.
 
-## Mecha: casco, hombrera y acabado (iteración 4)
+- **Andén**: detrás de los talones se ven losas de hormigón antes del
+  canto que da a la vía. Reservar al menos dos largos de zapato de suelo
+  útil, sin contar el bordillo.
+- **Atrezo del armario**: una caja de chapa abierta con tubos, placas y
+  ejes usados sustituye al monitor auxiliar. El único CRT es el azul.
 
-- **Casco compacto**: nuca redondeada, sin apéndices altos (ni antenas ni
-  crestas). **Placas laterales marfil** inclinadas hacia dentro y una
+## Mecha: casco, cabina y acabado (iteraciones 4 a 7)
+
+- **Casco compacto**: nuca redondeada, placas laterales marfil inclinadas
+  hacia dentro y una
   **franja dorsal azul-violeta** que baja desde la coronilla hacia el frente.
+- **Antena única**: el pivote va en el lateral de la caja de la sien del
+  «03». La varilla grafito apunta hacia atrás y afuera. Mide 0,60 unidades
+  locales hasta el centro del remate. Al girar la cabeza debe quedar una
+  franja de fondo entre la punta, la viga y el cable del puente grúa.
 - **Máscara grafito saliente** con **mentón en V**: proyecta volumen por
   delante de las placas laterales y remata la silueta inferior del casco.
 - **Doble visor turquesa menta** (`#31ffc1`): una línea superior estrecha y
   una línea inferior más ancha y envolvente, separadas por una franja oscura.
   Al encenderse los **cinco segmentos** de cada línea, se perciben dos
   bandas casi continuas, separadas incluso al alcanzar la máxima intensidad.
+  El primer fallo alcanza solo los extremos y el segundo llega al par
+  interior. De 15,2 a 18,1 s, los dos frentes de luz avanzan sin retroceder:
+  extremos → interiores → centro. El centro llega al máximo con `SYNC 100 %`.
+- **Cabina central**: cinco mangueras salen de juntas a distintas alturas
+  bajo la V dorada y el borde del panel naranja. No hay boquillas ni
+  colector exterior. Los cables rodean el pie y llegan a la regleta del pupitre.
+- **Espinillas**: placas azules sin ranuras doradas verticales. Conservar
+  las franjas horizontales de las rodilleras y las punteras marfil.
 - **Hombrera numerada**: una sola hombrera —la más visible en el encuadre—
   lleva el **«03» en blanco mate con desgaste**, en el mismo **stencil de
   9 columnas × 7 filas** que el letrero del hangar. La otra lleva tres
@@ -170,16 +221,18 @@ adaptable para el móvil.
 - **Visor del mecha**: centro aproximado en **x = 32 %, y = 30 %** (regla de
   tercios superior izquierda). Es el punto focal #1. El puente grúa y su
   gancho enmarcan la cabeza desde arriba sin cruzarla.
-- **Pantalla CRT**: centro en **x = 54 %, y = 72 %** (tercio inferior). Punto
-  focal #2, conecta diagonal visor → manos → pantalla.
-- **Consola más frontal**: giro ~15° (antes ~38°). El pupitre se lee de cara,
-  con **pedestal lateral** que sostiene la **regleta de conexiones** donde
-  aterrizan las 5 mangueras del mecha. La regleta queda visible en el lateral
-  del pupitre, en el tercio inferior hacia el mecha.
-- **Operadora desplazada ligeramente a la derecha** respecto a iteración 1
-  (~x = 60–62 %). Lleva en la mochila un **arma compacta estilo AK-47U en
+- **Pantalla CRT**: en escritorio (1440 × 900), centro en **x ≈ 56 %, y ≈ 72 %**.
+  La diagonal del visor conduce a la pantalla y de ahí a las manos.
+- **Consola en tres cuartos**: el puesto gira 77° respecto
+  a la quinta iteración. La pantalla mira hacia abajo a la derecha en el
+  encuadre. Se ven la tapa y el costado izquierdo con rejillas. Los pilotos
+  ocupan el extremo izquierdo del teclado. El tablero mide 1,40 unidades
+  locales de ancho; el CRT conserva el 91 % del tamaño de la sexta versión.
+  Solo el monitor y su luz cambian de escala, no las teclas ni las manos.
+- **Operadora a la derecha de la pantalla**: colocarla respecto a las teclas,
+  no a la cámara. Lleva en la mochila un **arma compacta estilo AK-47U en
   diagonal**: cañón corto sobre el hombro derecho, culata abajo-izquierda, dos
-  correas. Es una **silueta a vigilar**: la diagonal del arma no debe
+  correas y cuerpo centrado a media altura de la mochila. La diagonal no debe
   confundirse con una antena ni con el cableado del fondo; necesita contraste
   de canto y separación contra la mochila.
 - La silueta del mecha ocupa ~60–70 % de la altura del encuadre, pegada al
@@ -229,7 +282,7 @@ rebotes difusos, nunca como disco solar ni flare.
 
 - [ ] Silueta del mecha legible contra el fondo en cualquier fotograma: perfil
       hombro–cabeza separado de la pared ≥ 8 % de contraste; el casco se lee
-      compacto, con nuca redondeada y sin apéndices altos.
+      compacto y la antena se distingue al girar.
 - [ ] El casco muestra placas laterales marfil inclinadas, franja dorsal
       azul-violeta hacia el frente y máscara grafito con mentón en V.
 - [ ] El doble visor se lee como dos líneas turquesa menta separadas por una
@@ -244,9 +297,9 @@ rebotes difusos, nunca como disco solar ni flare.
 - [ ] La marca "03" se reconoce como numeración de bahía desgastada (trazo
       roto, óxido) sin competir con el visor en atención; comparte el stencil
       de 9 × 7 con el «03» blanco mate de la hombrera visible.
-- [ ] El pupitre se ve frontal (~15°) con su pedestal lateral y la regleta
-      recibiendo los **5 cables/mangueras** del mecha; los cables aterrizan
-      en la regleta, no flotan.
+- [ ] El pupitre mira abajo a la derecha y la operadora no oculta el CRT.
+      Las **5 mangueras** se mantienen conectadas por dentro de la cabina
+      y a la regleta incluso al elevarse el torso.
 - [ ] El arma en la mochila se lee como **arma en diagonal** (cañón corto
       sobre el hombro derecho, culata abajo-izquierda, dos correas visibles),
       no como antena ni cable.

@@ -4,6 +4,8 @@ import { createSplats } from './splats.js';
 import { forEachBayPixel } from './bay.js';
 
 const { sin, cos, PI } = Math;
+const PLATFORM_EXTENSION = 1;
+const rails = [3.86 + PLATFORM_EXTENSION, 5.37 + PLATFORM_EXTENSION];
 const up = new THREE.Vector3(0, 1, 0);
 const point = (x, y, z) => new THREE.Vector3(x, y, z);
 const pigment = (hex, gain = 1) => new THREE.Color(hex).multiplyScalar(gain);
@@ -87,13 +89,13 @@ function depot({ box, rod, wire, stone }, splats, random) {
   // Track bed, sleepers and the two polished tops of the rails.
   box(0, -.67, 1, 44, .36, 38, 0x28291f);
   for (let z = -6; z < 18; z += .64) {
-    box(4.61, -.415, z, 2.7, .15, .27, pigment(0x584535, random(.45, 1.12)));
-    for (const x of [3.86, 5.37]) {
+    box(4.61 + PLATFORM_EXTENSION, -.415, z, 2.7, .15, .27, pigment(0x584535, random(.45, 1.12)));
+    for (const x of rails) {
       box(x, -.32, z, .36, .06, .2, steel);
       for (const dx of [-.13, .13]) box(x + dx, -.27, z, .055, .08, .085, oxide);
     }
   }
-  for (const x of [3.86, 5.37]) {
+  for (const x of rails) {
     box(x, -.275, 6, .18, .04, 24, 0x322a20);
     box(x, -.18, 6, .065, .16, 24, oxide);
     box(x, -.08, 6, .115, .065, 24, 0x8e8369);
@@ -101,16 +103,22 @@ function depot({ box, rod, wire, stone }, splats, random) {
   }
   for (let i = 0; i < 2350; i++) {
     const s = random(.045, .17);
-    stone(random(3.34, 7.6), -.45, random(-6, 14), s, s * .76, s * 1.25,
+    stone(random(3.34, 7.6) + PLATFORM_EXTENSION, -.45, random(-6, 14), s, s * .76, s * 1.25,
       pigment(0x605b49, random(.18, .82)), random(0, PI));
   }
+  // Split the outer row inside the desk footprint, not under the operator's heels.
+  const curbX = 3.23 + PLATFORM_EXTENSION;
+  const jointX = 2.76, slabEnd = curbX - .115;
   for (let j = -8; j <= 10; j++) {
-    for (let i = -1; i < 9; i++) {
+    for (let i = 0; i < 9; i++) {
       const x = 2.38 - i * 1.89, z = j * 1.76;
-      if (i === -1 || (x < -1 && x > -5.5 && z <= 0 && z >= -2)) continue;
-      box(x, -.224, z, 1.877, .44, 1.749, pigment(0x897d64, random(.65, 1.07)));
+      if (x < -1 && x > -5.5 && z <= 0 && z >= -2) continue;
+      const left = x - .9385, right = i === 0 ? jointX - .0065 : x + .9385;
+      box((left + right) / 2, -.224, z, right - left, .44, 1.749, pigment(0x897d64, random(.65, 1.07)));
     }
-    box(3.23, -.15, j * 1.76, .23, .33, 1.746, 0xaa9b78);
+    box(curbX, -.15, j * 1.76, .23, .33, 1.746, 0xaa9b78);
+    box((jointX + .0065 + slabEnd) / 2, -.224, j * 1.76, slabEnd - jointX - .0065, .44, 1.749,
+      pigment(0x897d64, .82 + .2 * sin(j * 2.71)));
   }
   // The maintenance well sits beneath the robot.
   for (const x of [-5.65, -.52]) {
@@ -127,7 +135,7 @@ function depot({ box, rod, wire, stone }, splats, random) {
     for (const offset of [-.37, .37]) box(x + offset, SERVICE_DECK_Y, 3.19, .07, .015, .067, steel);
   }
   for (let i = 0; i < 1300; i++) {
-    const x = random(-7, 3.26), z = random(-5.6, 8);
+    const x = random(-7, slabEnd), z = random(-5.6, 8);
     const radius = random(.02, .18);
     splats.add(x, .008, z, radius, .004, radius * .55, .15, 0,
       pigment(i % 9 === 0 ? 0xa78444 : 0x211c11), random(.16, .61));
@@ -317,8 +325,10 @@ function repairBay({ box, rod, wire }) {
 function substation({ box, rod, wire }) {
   const ivory = 0xc4b992, iron = 0x3a4139, black = 0x1e2827;
   const rust = 0x86553a;
-  // Floor-standing power supply and the smaller scope on its lid.
-  for (const [x, z, height] of [[1.04, -1.76, 2.29], [.74, -2.93, 1.91]]) {
+  // The taller cabinet carries the open parts bin.
+  const supplyX = 2.21, supplyZ = -2.91;
+  const lid = 2.29;
+  for (const [x, z, height] of [[supplyX, supplyZ, lid], [supplyX - .3, supplyZ - 1.17, 1.91]]) {
     box(x, height / 2, z, .98, height, 1.08, ivory);
     box(x, .091, z, 1.04, .18, 1.11, iron);
     box(x + .493, height * .53, z, .025, height * .86, .958, iron);
@@ -335,14 +345,31 @@ function substation({ box, rod, wire }) {
     box(x - .15, height - .1, z + .547, .51, .116, .039, iron);
     for (let j = 0; j < 5; j++) box(x - .3 + j * .08, height - .1, z + .572, .048, .04, .02, rust);
   }
-  box(1.08, 2.39, -1.78, .64, .21, .71, iron);
-  box(.97, 2.81, -1.81, .78, .74, .85, ivory);
-  box(.97, 2.81, -1.37, .73, .68, .058, 0x615f48);
-  box(.97, 2.84, -1.33, .61, .51, .03, black);
-  box(1.39, 2.61, -1.64, .07, .07, .25, iron);
+  const bin = (x, y, z) => point(supplyX + x, lid + y, supplyZ + z);
+  box(supplyX, lid + .045, supplyZ, .89, .09, .96, black);
+  for (const s of [-1, 1]) {
+    box(supplyX + s * .42, lid + .22, supplyZ, .055, .384, .95, 0x545a4d);
+    box(supplyX, lid + .22, supplyZ + s * .45, .89, .384, .059, iron);
+    box(supplyX + s * .42, lid + .415, supplyZ, .079, .051, .97, rust);
+    box(supplyX, lid + .415, supplyZ + s * .45, .89, .051, .075, 0xa0714a);
+    box(supplyX + s * .342, lid + .228, supplyZ + .483, .042, .366, .02, 0x727460);
+  }
+  box(supplyX, lid + .275, supplyZ + .483, .313, .088, .023, black);
+  // Broken tubes and an axle project above the rim, even at pixel scale.
+  for (const [x, z, dx, height, radius] of [[-.13, .14, -.33, .91, .102], [.08, -.24, .28, .78, .134], [0, .13, .23, .657, .079]]) {
+    const base = bin(x, .132, z), top = bin(x + dx, height, z + .15);
+    rod(base, top, radius, 0x797c70);
+    rod(top.clone().lerp(base, .137), top, radius * 1.17, 0x9c967f);
+    rod(top, top.clone().lerp(base, -.018), radius * .81, black);
+  }
+  rod(bin(-.316, .15, -.32), bin(.046, .99, -.304), .045, rust);
+  rod(bin(-.026, .822, -.304), bin(.018, .926, -.304), .126, 0x8d6240);
+  box(supplyX - .134, lid + .48, supplyZ - .16, .44, .068, .338, rust, .51);
+  box(supplyX + .016, lid + .42, supplyZ + .197, .453, .089, .189, 0x646658, -.42);
   for (let i = 0; i < 3; i++) {
-    const z = -2.68 - i * .25;
-    wire([[.4, 1.3, z], [.04, 1.51, z], [-.17, 1, z], [.21, .13, z + 1.14], [1.14, .12, 1.24]], .047, black);
+    const z = supplyZ - .92 - i * .25;
+    wire([[supplyX - .64, 1.3, z], [supplyX - 1, 1.51, z], [supplyX - 1.21, 1, z],
+      [supplyX - .83, .13, z + 1.14], [1.14, .12, 1.24]], .047, black);
   }
   // Foreground girder and the tracks' rolling shutter on wide displays.
   const x = -4.37, z = 4.93;
@@ -352,23 +379,24 @@ function substation({ box, rod, wire }) {
     box(x + .284, .21 + j, z + .18, .064, .08, .08, 0xa76a3b);
     box(x, .215 + j, z + .251, .27, .034, .038, rust);
   }
-  for (const cx of [3.13, 6.21]) {
+  const shutterX = 4.67 + PLATFORM_EXTENSION;
+  for (const cx of [shutterX - 1.54, shutterX + 1.54]) {
     box(cx, 3.12, -5.1, .28, 6.4, .43, iron);
     box(cx, 3.12, -4.87, .12, 6.4, .07, rust);
     for (let y = .2; y < 1.82; y += .26) box(cx, y, -4.81, .122, .11, .046, 0xd6ad58);
   }
   for (let i = 0; i < 36; i++) {
     const y = -.47 + i * .18;
-    box(4.67, y, -5.18, 2.91, .163, .13, 0x405049);
+    box(shutterX, y, -5.18, 2.91, .163, .13, 0x405049);
     if (i >= 11 && i <= 19) {
       const dx = .43 + Math.abs(i - 15) * .18;
-      for (const side of [-1, 1]) box(4.67 + side * dx, y, -5.106, .32, .161, .02,
+      for (const side of [-1, 1]) box(shutterX + side * dx, y, -5.106, .32, .161, .02,
         i % 5 ? 0xa38e5a : 0x696143);
     }
   }
-  box(4.67, 5.98, -5.01, 3.56, .46, .6, iron);
-  box(4.67, 1.03, -5, 2.87, .2, .23, 0x896341);
-  for (const cx of [3.89, 5.41]) rod(point(cx, -.16, -4.07), point(cx, .66, -4.76), .13, iron);
+  box(shutterX, 5.98, -5.01, 3.56, .46, .6, iron);
+  box(shutterX, 1.03, -5, 2.87, .2, .23, 0x896341);
+  for (const cx of rails) rod(point(cx, -.16, -4.07), point(cx, .66, -4.76), .13, iron);
 }
 
 function meadow(scene, random, splats, stone) {

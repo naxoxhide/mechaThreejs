@@ -2,8 +2,6 @@ import { groundPoint, ANCHORS } from "./scene.js";
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 
-const FACE_CAMERA = Math.atan2(0.612, 0.79);
-
 const COL = {
   body: 0xc4c3a6,
   bodyDark: 0x59584c,
@@ -33,53 +31,61 @@ function box(w, h, d, material, x = 0, y = 0, z = 0) {
 export function createTerminal(scene) {
   const group = new THREE.Group();
   group.position.copy(groundPoint(ANCHORS.terminal.r, ANCHORS.terminal.f));
-  group.rotation.y = FACE_CAMERA + .26;
+  // The screen normal projects down and right, toward the operator.
+  group.rotation.y = 77 * Math.PI / 180;
   group.scale.setScalar(1.64);
   scene.add(group);
 
   const body = mat(COL.body);
   const bodyDark = mat(COL.bodyDark);
   const desk = mat(COL.desk, { metalness: 0.3 });
+  const brass = mat(0xbe9767, { metalness: .24, roughness: .5 });
   const keys = mat(COL.keys);
   const keysDark = mat(COL.keysDark);
 
   // ---------------- desk: pupitre ----------------
-  // Continuous top with a visible front edge; pedestal cabinet on the side
-  // facing the mecha (-x), plain leg panel opposite, open knee gap for her.
-  group.add(box(1.41, .07, 1.42, desk, .068, .78, .086));
-  group.add(box(1.41, .095, .072, bodyDark, .068, .711, .776));
-  group.add(box(1.376, .021, .022, body, .068, .774, .8));
-  // pedestal (left, toward the mecha) doubles as the connection cabinet
-  group.add(box(.46, .75, 1.13, desk, -.39, .375, .108));
-  group.add(box(.42, .6, .06, bodyDark, -.39, .353, .68));
-  group.add(box(.38, .48, .024, mat(0x948c68), -.39, .343, .712));
-  for (let i = 0; i < 4; i++) group.add(box(.288, .028, .036, desk, -.39, .174 + i * .052, .723));
-  group.add(box(.48, .09, 1.17, desk, -.39, .045, .11));
-  // opposite leg panel
+  const width = 1.4, center = .038;
+  group.add(box(width, .07, 1.42, desk, center, .78, .086));
+  group.add(box(width, .095, .072, bodyDark, center, .711, .776));
+  group.add(box(width - .034, .021, .022, body, center, .774, .8));
+  // The cabinet, service hatch and five cable guides move with the left edge.
+  const pedestal = new THREE.Group();
+  pedestal.position.x = center - width / 2 + .268;
+  group.add(pedestal);
+  pedestal.add(box(.46, .75, 1.13, desk, 0, .375, .108));
+  pedestal.add(box(.42, .6, .06, bodyDark, 0, .353, .68));
+  pedestal.add(box(.38, .48, .024, mat(0x948c68), 0, .343, .712));
+  for (let i = 0; i < 4; i++) pedestal.add(box(.288, .028, .036, desk, 0, .174 + i * .052, .723));
+  pedestal.add(box(.48, .09, 1.17, desk, 0, .045, .11));
   group.add(box(.12, .748, 1.18, bodyDark, .609, .374, .094));
   group.add(box(.102, .653, .065, desk, .609, .36, .7));
   group.add(box(.178, .087, 1.258, desk, .609, .043, .107));
+  // Service hatch on the exposed side, just above the cable run.
+  pedestal.add(box(.022, .54, .963, bodyDark, -.233, .38, .097));
+  pedestal.add(box(.018, .49, .914, mat(0x747564), -.249, .38, .097));
+  for (let i = 0; i < 3; i++) pedestal.add(box(.019, .026, .375, desk, -.26, .572 - i * .049, -.064));
+  pedestal.add(box(.018, .058, .14, brass, -.26, .553, .393));
   group.add(box(.66, .11, .066, bodyDark, .196, .174, -.369));
 
   // ---------------- cable terminal block on the pedestal ----------------
   // Regleta: dark mounting strip + 5 visible bornes; anchors exposed to
   // armor.js so each umbilical lands on a real connector.
   const cableEnds = [];
-  group.add(box(.446, .16, .05, desk, -.39, .494, .749));
-  const brass = mat(0xbe9767, { metalness: .24, roughness: .5 });
+  pedestal.add(box(.446, .16, .05, desk, 0, .494, .749));
   for (let i = 0; i < 5; i++) {
-    const bx = -.562 + i * .086;
-    group.add(box(.075, .099, .093, brass, bx, .494, .79));
-    group.add(box(.061, .065, .032, desk, bx, .494, .845));
+    const bx = (i - 2) * .086;
+    pedestal.add(box(.075, .099, .093, brass, bx, .494, .79));
+    pedestal.add(box(.061, .065, .032, desk, bx, .494, .845));
     const anchor = new THREE.Object3D();
     anchor.position.set(bx, .494, .859);
-    group.add(anchor);
+    pedestal.add(anchor);
     cableEnds.push(anchor);
   }
 
   // ---------------- CRT case ----------------
   const crt = new THREE.Group();
-  crt.position.set(0.1, 0.82, -0.05);
+  crt.position.set(.024, .815, -.035);
+  crt.scale.setScalar(.91);
   group.add(crt);
   const shell = new THREE.Mesh(new RoundedBoxGeometry(.974, .866, .783, 1, .054), body);
   shell.position.set(0, .5, -.148);
@@ -100,7 +106,14 @@ export function createTerminal(scene) {
   crt.add(box(.32, .09, .02, bezel, -.26, .141, .316)); // recessed control tray
   // vents
   for (let i = 0; i < 4; i++) crt.add(box(.455, .021, .035, bodyDark, -.15, .933, -.377 + i * .095));
-  for (let i = 0; i < 6; i++) crt.add(box(.012, .165, .019, desk, -.49, .635, -.32 + i * .048));
+  // The left side of the case faces the camera.
+  crt.add(box(.018, .65, .603, mat(0xb6b49e), -.486, .489, -.15));
+  for (let i = 0; i < 5; i++) {
+    crt.add(box(.024, .026, .462, bodyDark, -.496, .705 - i * .059, -.158));
+    crt.add(box(.033, .015, .487, body, -.502, .726 - i * .059, -.158));
+  }
+  crt.add(box(.026, .084, .044, bodyDark, -.497, .258, -.322));
+  for (const z of [-.406, .109]) crt.add(box(.023, .031, .031, desk, -.497, .199, z));
   for (let i = 0; i < 3; i++) crt.add(box(.057, .037, .039, keys, -.337 + i * .082, .141, .321));
 
   // curved screen: shallow cylinder segment, emissive canvas
@@ -132,7 +145,7 @@ export function createTerminal(scene) {
 
   // ---------------- keyboard (extends toward camera / the girl) ----------------
   const kb = new THREE.Group();
-  kb.position.set(.273, .82, .549);
+  kb.position.set(.069, .82, .549);
   kb.rotation.x = 0.08;
   group.add(kb);
   kb.add(box(1.12, .056, .411, body, -.114, .026, .026));
@@ -140,7 +153,7 @@ export function createTerminal(scene) {
     for (let c = 0; c < 10; c++)
       kb.add(box(0.06, 0.025, 0.055, (r + c) % 7 === 0 ? keysDark : keys, -0.36 + c * 0.08, 0.055, -0.08 + r * 0.075));
   kb.add(box(0.5, 0.025, 0.055, keys, 0, 0.055, 0.16)); // spacebar
-  // The activity strip stays on the exposed left edge, clear of both hands.
+  // The lamp plate sits opposite the operator, clear of her hands.
   const lampKeyMat = new THREE.MeshStandardMaterial({
     color: 0x3a2a10, emissive: 0xffa53a, emissiveIntensity: 0, roughness: .5,
   });
@@ -153,8 +166,8 @@ export function createTerminal(scene) {
 
   // the one allowed light: cool phosphor spill hugging the CRT
   const glow = new THREE.PointLight(0x66b8ff, 0, 3.2, 2);
-  glow.position.set(.083, 1.33, .57);
-  group.add(glow);
+  glow.position.set(0, .525, .62);
+  crt.add(glow);
 
   // ---------------- screen drawing ----------------
   function drawScreen(t) {
@@ -229,6 +242,6 @@ export function createTerminal(scene) {
 
   return {
     group,
-    api: { state, update, screen, light: glow, cableEnds },
+    api: { state, update, screen, keyboard: kb, light: glow, cableEnds },
   };
 }

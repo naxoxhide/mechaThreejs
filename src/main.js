@@ -17,7 +17,7 @@ resize();
 const hangarTick = createHangar(stage.scene, stage.camera);
 const terminal = createTerminal(stage.scene);
 const mecha = createMecha(stage.scene, terminal.api.cableEnds);
-const operator = createOperator(stage.scene);
+const operator = createOperator(stage.scene, terminal.api.keyboard, mecha.api.visorCenter);
 const sequence = createSequence({ mecha, operator, terminal });
 
 const timer = new THREE.Timer();

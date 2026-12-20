@@ -154,6 +154,7 @@ export function createMecha(scene, cableEnds) {
   head.rotation.x = -.245;
 
   // Each ignition channel feeds both lenses, including the lower wraparound ends.
+  const visorCenter = joint(head, 0, .267, .62);
   const visorSegs = [];
   for (let i = 0; i < 5; i++) {
     const m = new THREE.MeshStandardMaterial({
@@ -291,8 +292,9 @@ export function createMecha(scene, cableEnds) {
     torso.rotation.z = rest.torso.z - w * .065 + j * .068 + v * .7;
     torso.rotation.y = rest.torso.y + w * 0.06;
     neck.rotation.x = rest.neck.x - w * 0.15 + j * 0.08;
-    head.rotation.x = rest.head.x + state.headTurn * 0.244;
-    head.rotation.y = state.headTurn * 0.24 + v * 0.5;
+    // Follow the operator on the far side of the keyboard.
+    head.rotation.x = rest.head.x + state.headTurn * .543;
+    head.rotation.y = -.104 + state.headTurn * .419 + v * .5;
     armR.shoulder.rotation.x = rest.shoulderR.x - j * 0.5;
     armR.shoulder.rotation.z = rest.shoulderR.z + j * .25;
     armR.shoulder.position.y = 1.14 + .18 * j + .085 * w;
@@ -323,6 +325,7 @@ export function createMecha(scene, cableEnds) {
       state,
       update,
       bones,
+      visorCenter,
       visorSegs,
     },
   };

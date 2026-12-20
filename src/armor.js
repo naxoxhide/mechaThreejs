@@ -9,7 +9,7 @@ export const COL = {
   visorOff: 0x0e3133, visorOn: 0x31ffc1,
 };
 const { armor: enamel, armorLight: slate, ivory, gold, metal: iron } = COL;
-const dark = 0x181b26, brass = 0x9d663e, edge = 0x91907a;
+const dark = 0x181b26, brass = 0x9d663e, edge = 0x91907a, graphite = 0x38363b;
 const vec = (x, y, z) => new THREE.Vector3(x, y, z);
 
 // Object-space chips stay on the plates when a joint rotates.
@@ -59,8 +59,6 @@ function limbArmor(part, legs, arms) {
     part(knee, 0, iron, 0, -shin * .53, 0, .452, shin * .93, .42);
     part(knee, 0, enamel, 0, -shin * .57, .029, .587, shin * .59, .51);
     part(knee, 0, slate, 0, -shin * .53, .238, .462, shin * .58, .177);
-    part(knee, 0, gold, .148, -shin * .686, .329, .121, shin * .325, .056);
-    part(knee, 2, iron, .148, -shin * .67, .358, .049, shin * .164, .018);
     const {x, y, z} = knee.position;
     // Keep the load faces horizontal: a flat kneepad below, a hand rest above.
     part(knee.parent, 0, enamel, x, y, z + .128, .682, .54, .565);
@@ -168,7 +166,7 @@ function helmet(head, part, paint) {
     [-.402, .16, .533, .626, .026], [-.221, .192, .654, .742, .03],
     [.14, .188, .616, .719, .024], [.444, .145, .476, .539, .018],
   ]);
-  shell(0x38363b, [
+  shell(graphite, [
     [.103, .503, .076, .451, .058], [.445, .466, .081, .446, .05],
     [.606, .389, .113, .421, .028],
   ]);
@@ -184,6 +182,31 @@ function helmet(head, part, paint) {
     part(head, 1, dark, s * .49, .211, -.107, .148, .148, .051, 0, Math.PI / 2);
     part(head, 1, edge, s * .512, .211, -.107, .071, .071, .019, 0, Math.PI / 2);
   }
+
+  // Receiver above the numbered shoulder. The visor faces local +Z.
+  const trim = 0x93989f;
+  part(head, 0, graphite, -.584, .411, -.012, .248, .351, .623, -.1);
+  part(head, 0, iron, -.71, .412, -.022, .037, .247, .47, -.1);
+  part(head, 0, trim, -.584, .39, .303, .193, .245, .038);
+  part(head, 0, dark, -.584, .39, .329, .137, .189, .025);
+  part(head, 0, iron, -.584, .379, .349, .093, .12, .038);
+  part(head, 2, trim, -.603, .59, .069, .154, .013, .337, -.1);
+  part(head, 2, dark, -.603, .597, .069, .071, .015, .253, -.1);
+  // Mount the pivot on the outer face to clear the girder as the head rises.
+  const pivot = vec(-.73, .345, -.02);
+  part(head, 1, dark, pivot.x, pivot.y, pivot.z, .165, .165, .088, 0, Math.PI / 2);
+  part(head, 1, trim, pivot.x - .046, pivot.y, pivot.z, .123, .123, .023, 0, Math.PI / 2);
+  part(head, 1, graphite, pivot.x - .061, pivot.y, pivot.z, .066, .066, .018, 0, Math.PI / 2);
+  const mast = new THREE.Group();
+  mast.position.copy(pivot);
+  mast.quaternion.setFromUnitVectors(vec(0, 0, 1), vec(-.7, .32, -.64).normalize());
+  head.add(mast);
+  part(mast, 1, iron, 0, 0, .113, .101, .101, .17);
+  part(mast, 1, trim, 0, 0, .193, .108, .108, .039);
+  const tip = .6, stem = tip - .2;
+  part(mast, 1, graphite, 0, 0, tip - stem / 2, .074, .074, stem);
+  part(mast, 1, 0xb5bac1, .029, .016, tip - stem / 2, .035, .035, stem);
+  part(mast, 1, trim, 0, 0, tip, .089, .089, .082);
 }
 
 export function fitArmor(scene, { head, torso, shoulderL, shoulderR, pelvis, legs, arms }, cableEnds) {
@@ -200,12 +223,6 @@ export function fitArmor(scene, { head, torso, shoulderL, shoulderR, pelvis, leg
     const matrix = new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(rx, ry, rz));
     matrix.scale(vec(w, h, d)).setPosition(x, y, z);
     batches.get(parent)[type].push([matrix, new THREE.Color(color)]);
-  }
-  function socket(parent, x, y, z, size) {
-    for (const [r, dz, tint] of [[1, 0, iron], [.84, .14, brass], [.68, .23, dark], [.54, .37, edge], [.38, .48, dark]]) {
-      part(parent, 1, tint, x, y, z + size * dz, size * r, size * r, size * .25);
-    }
-    return { parent, local: vec(x, y, z + size * .48) };
   }
   helmet(head, part, paint);
   for (const s of [-1, 1]) {
@@ -241,7 +258,7 @@ export function fitArmor(scene, { head, torso, shoulderL, shoulderR, pelvis, leg
     marker.position.set(s * .092, .112, .512);
     side.add(marker);
   }
-  // The sloped panel clears the hose coupling below the stencil.
+  // Sloped inset for the worn shoulder stencil.
   const panel = new THREE.Group();
   panel.position.set(-.296, .435, .503);
   panel.rotation.set(-.63, 0, .11);
@@ -255,21 +272,20 @@ export function fitArmor(scene, { head, torso, shoulderL, shoulderR, pelvis, leg
   part(torso, 0, dark, 0, 1.09, .615, .69, .92, .45, -.35);
   part(pelvis, 0, gold, 0, .018, .619, .362, .468, .173, -.19);
   part(pelvis, 2, iron, 0, .08, .707, .189, .039, .036, -.19);
-  part(torso, 0, COL.vermilion, 0, 1.055, .762, .488, .742, .395, -.35);
+  part(torso, 0, COL.vermilion, 0, 1.115, .755, .488, .611, .395, -.35);
   part(torso, 0, iron, 0, 1.323, .887, .283, .125, .063, -.35);
   part(torso, 2, dark, 0, 1.318, .918, .213, .067, .03, -.35);
-  for (let i = 0; i < 3; i++) part(torso, 2, iron, .153, .81 + .063 * i, 1.038 - i * .023, .111, .028, .026, -.35);
+  for (let i = 0; i < 3; i++) part(torso, 2, iron, .153, .94 + .063 * i, 1.034 - i * .023, .111, .028, .026, -.35);
   const light = new THREE.PointLight(COL.visorOn, 0, 2.68, 1.72);
   light.position.set(0, .22, .79);
   head.add(light);
 
-  const sockets = [
-    socket(shoulderL, -.26, .056, .508, .356),
-    socket(torso, -.48, .77, .85, .247),
-    socket(torso, -.2, .407, .837, .182),
-    socket(shoulderR, .257, .052, .509, .28),
-    socket(torso, .051, .53, .812, .169),
-  ];
+  // Recesses behind the split cuirass and the lower lip of the cockpit.
+  for (const s of [-1, 1]) {
+    part(torso, 0, dark, s * .462, .919, .737, .398, .39, .177, -.27, s * .29);
+    part(torso, 0, COL.armorDark, s * .647, .91, .737, .107, .468, .228, -.28, s * .31);
+  }
+  part(torso, 0, dark, 0, .687, .727, .596, .258, .164);
   limbArmor(part, legs, arms);
   for (const [parent, lists] of batches) {
     lists.forEach((list, type) => {
@@ -283,64 +299,66 @@ export function fitArmor(scene, { head, torso, shoulderL, shoulderR, pelvis, leg
       parent.add(inst);
     });
   }
-  const cables = umbilicals(scene, pelvis.parent, sockets, cableEnds);
+  const cables = umbilicals(scene, pelvis.parent, torso, cableEnds);
   return (tension, level) => {
     light.intensity = level * .42;
     cables(tension);
   };
 }
 
-function umbilicals(scene, chassis, sockets, cableEnds) {
+function umbilicals(scene, chassis, torso, cableEnds) {
+  // Each line starts inside a seam and clears its lip before sagging under gravity.
+  const lines = [
+    { origin: vec(-.544, 1.028, .749), lip: vec(-.598, .947, 1.054), radius: .052 },
+    { origin: vec(-.398, .844, .791), lip: vec(-.424, .779, 1.135), radius: .036 },
+    { origin: vec(-.128, .719, .787), lip: vec(-.164, .67, 1.122), radius: .032 },
+    { origin: vec(.096, .756, .778), lip: vec(.052, .728, 1.166), radius: .036 },
+    { origin: vec(.501, .996, .761), lip: vec(.437, .969, 1.206), radius: .052 },
+  ];
   const count = 32;
   const hoses = new THREE.InstancedMesh(new THREE.CylinderGeometry(1, 1, 1, 9, 1, true),
-    new THREE.MeshStandardMaterial({ roughness: .59 }), count * sockets.length);
+    new THREE.MeshStandardMaterial({ roughness: .59 }), count * lines.length);
   hoses.frustumCulled = false;
   hoses.castShadow = hoses.receiveShadow = true;
   scene.add(hoses);
-  // Guide each hose past the limbs in chassis space, then over the deck edge.
-  const lanes = [
-    [-2.04, 1.73, -1.78, 2.63],
-    [-.997, 1.71, -.845, 2.36],
-    [-.261, 1.92, -.269, 2.65],
-    [1.74, 1.06, .92, 2.55],
-    [-.158, 2.23, -.163, 2.8],
-  ];
-  const paths = sockets.map((socket, i) => {
-    const radius = [.062, .051, .032, .059, .036][i];
+  // The power lines run down the outside of the bundle. Offset each turn
+  // towards the camera to keep the lines ordered as they approach the desk.
+  const paths = lines.map((line, i) => {
     // Route the loom around the left panel before entering the front sockets.
     // Only the robot end moves: these points stay fixed relative to the desk.
     const anchor = cableEnds[i];
-    const side = anchor.parent.localToWorld(vec(-.78 - i * .059, .57 - i * .073, .35));
-    const corner = anchor.parent.localToWorld(vec(-.75 - i * .04, .48 - i * .059, .877 + i * .048));
-    const collar = anchor.localToWorld(vec(0, -.022 - i * .018, .112 + i * .05));
+    const pedestal = anchor.parent;
+    const side = pedestal.localToWorld(vec(-.362 - .059 * i, .425 - i * .072, .012));
+    const corner = pedestal.localToWorld(vec(-.354 - .054 * i, .47 - i * .068, .848 + i * .055));
+    const collar = anchor.localToWorld(vec(0, -.014 - i * .03, .113 + i * .048));
     const end = anchor.getWorldPosition(vec());
-    const [x, z, lowX, lowZ] = lanes[i];
-    const guide = chassis.localToWorld(vec(x, 1.59, z));
-    const low = chassis.localToWorld(vec(lowX, .115, lowZ));
-    const start = vec(), bend = vec(), dip = vec();
-    const path = new THREE.CatmullRomCurve3([start, bend, dip, low, side, corner, collar, end]);
+    const guide = chassis.localToWorld(vec(-.778 + .165 * i, 1.59, 1.91 + i * .074));
+    const low = chassis.localToWorld(vec(-.515 + .091 * i, .128, 2.974 - .091 * i));
+    const start = vec(), exit = vec(), bend = vec(), dip = vec();
+    const path = new THREE.CatmullRomCurve3([start, exit, bend, dip, low, side, corner, collar, end]);
     for (let j = 0; j < count; j++) {
-      const band = j === 1 || j === 3 || j === 28 || (i === 2 && j % 2);
+      const band = j === 28 || (i === 2 && j > 8 && j % 2);
       hoses.setColorAt(count * i + j, new THREE.Color(band ? edge : i === 4 ? 0x805136 : 0x505451));
     }
-    return { ...socket, path, start, guide, low, bend, dip, radius };
+    return { ...line, path, start, exit, guide, low, bend, dip };
   });
   const up = vec(0, 1, 0), axis = vec(), a = vec(), b = vec();
   const segment = new THREE.Object3D();
   return tension => {
-    paths.forEach(({ parent, local, path, start, guide, low, bend, dip, radius }, i) => {
-      parent.localToWorld(start.copy(local));
+    paths.forEach(({ origin, lip, path, start, exit, guide, low, bend, dip, radius }, i) => {
+      torso.localToWorld(start.copy(origin));
+      torso.localToWorld(exit.copy(lip));
       bend.copy(guide);
-      bend.y = start.y - .36 - .24 * (1 - tension);
+      bend.y = exit.y - .12 - .135 * (1 - tension);
       dip.lerpVectors(bend, low, .64);
       dip.y += .27 * tension;
-      dip.z += (i === 0 ? .57 : .21) * (1 - tension);
+      dip.z += .16 * (1 - tension);
       a.copy(start);
       for (let j = 0; j < count; j++) {
         path.getPoint((j + 1) / count, b);
         axis.subVectors(b, a);
         segment.position.lerpVectors(a, b, .5);
-        const r = j < 4 || j === 28 ? radius * 1.24 : radius;
+        const r = j === 28 ? radius * 1.24 : radius;
         segment.scale.set(r, axis.length() + .018, r);
         segment.quaternion.setFromUnitVectors(up, axis.normalize());
         segment.updateMatrix();

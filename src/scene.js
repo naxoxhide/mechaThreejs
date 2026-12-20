@@ -13,8 +13,7 @@ export const SERVICE_DECK_Y = .13;
 // Anchors on the ground plane (r along GROUND_R, f along GROUND_F, y up).
 export const ANCHORS = {
   mecha: { r: -2.65, f: -2.68 },
-  operator: { r: 1.28, f: 3.47 },
-  terminal: { r: -.05, f: 2.04 },
+  terminal: { r: .43, f: 1.86 },
 };
 
 export function groundPoint(r, f, y = 0, target = new THREE.Vector3()) {
