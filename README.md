@@ -13,6 +13,32 @@ on her MANTIS insists the explosion happened just two days ago.
 
 ![The mechanic checks her MANTIS in a sunlit workshop overgrown with vines.](public/the-last-signal-en.jpg)
 
+### In motion
+
+These clips show the current playable build, not concept renders. The story
+and sound are best experienced [in the game](https://naxoxhide.github.io/mechaThreejs/).
+
+**Amber and jade water** — window light, submerged walkways and fish in Chapter 01.
+
+![The mechanic crosses a flooded factory as light and reflections move across the water.](docs/demos/agua-s1.webp)
+
+**Puddles and drips** — reflected scenery breaks into ripples on the concrete.
+
+![Water drops disturb puddles beside the damaged drones and Elías.](docs/demos/charcos.webp)
+
+<details>
+<summary>More Chapter 01 moments (visual spoilers)</summary>
+
+**K-7 at the window** — the vine parts as the drone enters.
+
+![A vine moves aside when the K-7 drone passes through the window.](docs/demos/liana-k7.webp)
+
+**Lost transmission** — the chapter closes with CRT interference.
+
+![Static compresses the final image to a line before the transmission ends.](docs/demos/corte-crt.webp)
+
+</details>
+
 ### How to play
 
 - The scene unfolds on its own. You choose what the mechanic says. Click or
@@ -152,6 +178,32 @@ Una voz familiar en su MANTIS asegura que solo han pasado dos días desde
 la explosión.
 
 **¿Cómo sabes si alguien te escucha o solo te responde?**
+
+### En movimiento
+
+Estos clips muestran la versión jugable actual, no pruebas de concepto. El
+diálogo y el sonido se disfrutan mejor [en el juego](https://naxoxhide.github.io/mechaThreejs/).
+
+**Agua ámbar y jade** — luz del ventanal, pasarelas sumergidas y peces en el capítulo 01.
+
+![La mecánica cruza la fábrica inundada mientras la luz y los reflejos se mueven sobre el agua.](docs/demos/agua-s1.webp)
+
+**Charcos y goteo** — los reflejos se deforman cuando caen gotas sobre el hormigón.
+
+![Las gotas alteran los charcos junto a los drones dañados y Elías.](docs/demos/charcos.webp)
+
+<details>
+<summary>Más momentos del capítulo 01 (spoilers visuales)</summary>
+
+**K-7 en el ventanal** — la liana se aparta cuando entra el dron.
+
+![Una liana se aparta al pasar el dron K-7 por la ventana.](docs/demos/liana-k7.webp)
+
+**Pérdida de transmisión** — el capítulo termina con interferencia CRT.
+
+![La estática comprime la imagen final en una línea antes de terminar la transmisión.](docs/demos/corte-crt.webp)
+
+</details>
 
 ### Cómo jugar
 
