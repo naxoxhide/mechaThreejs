@@ -16,7 +16,7 @@ const canvas=$('#scene');
 const audio=createAudio();
 const answers=[];
 const factory=new URLSearchParams(location.search).get('scene')==='1';
-let lang=0, paused=false, sound=false, time=0, ambient=0, index=0, ended=false;
+let lang=0, paused=false, sound=true, time=0, ambient=0, index=0, ended=false;
 let story=chapter, cues, crossing;
 try { lang=Number(localStorage.getItem('signal.lang')==='en'); } catch {}
 
@@ -147,6 +147,7 @@ async function start() {
     updates.push(room,equipment,createAwakening(stage.scene,locker,grip,surveillance));
   }
   cues=story(answers);
+  sound=audio.enable(0,false);
   const timer=new THREE.Timer();
   timer.connect(document);
   stage.renderer.setAnimationLoop(()=>{
@@ -167,14 +168,17 @@ async function start() {
   });
   const events=new AbortController();
   document.addEventListener('visibilitychange',controls,{signal:events.signal});
+  // Some browsers hold the audio clock until the first tap, click or key.
+  const unlock=()=>{if(sound) audio.resume();};
+  document.addEventListener('click',unlock,{signal:events.signal});
   document.addEventListener('keydown',e=>{
     if(e.repeat||e.metaKey||e.ctrlKey||e.altKey) return;
+    unlock();
     if(/^[123]$/.test(e.key)) $('#replies').children[Number(e.key)-1]?.click();
   },{signal:events.signal});
   $('#pause').onclick=()=>{paused=!paused;controls();};
   $('#sound').onclick=()=>{
-    sound=!sound;
-    if(sound) audio.enable(factory ? crossing.sceneTime(time,answers) : 0);
+    sound=!sound && audio.enable(factory ? crossing.sceneTime(time,answers) : 0);
     controls();
   };
   languages.forEach((button,i)=>button.onclick=()=>{

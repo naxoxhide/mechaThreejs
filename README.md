@@ -27,7 +27,8 @@ on her MANTIS insists the explosion happened just two days ago.
 ### Run locally
 
 Use a browser with WebGL 2. The project serves its own fonts and scene assets.
-Dialogue is written, and the synthesized sound starts muted.
+Dialogue is written. Sound is on by default. If the browser blocks autoplay,
+the first click, tap or keypress starts the audio.
 
 ```sh
 npm ci
@@ -166,8 +167,9 @@ la explosión.
 ### Ejecución local
 
 Se necesita un navegador con WebGL 2. Las fuentes y los recursos de la escena
-se sirven localmente. Los diálogos son escritos y el audio sintético empieza
-silenciado.
+se sirven localmente. Los diálogos son escritos y el sonido está activado
+por defecto. Si el navegador bloquea la reproducción automática, el audio
+comienza con el primer clic, toque o pulsación de una tecla.
 
 ```sh
 npm ci

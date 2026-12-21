@@ -133,27 +133,28 @@ export function createFactory({scene,camera,sun}) {
     box(corner,steel,0,.384,0,.105,.82,.105);
   }
 
-  const pocketEdge=2.2;
+  // The oblique view sees past the jamb: retract the rear edge out of sight too.
+  const travel=1.31, pocketEdge=travel+1.06+.04, endCap=.096;
   function gate(parent,x,number) {
     const door=group(parent,x,0,.12);
     const active=number==='14';
     if(!active) box(door,tar,0,1.6,0,2.93,3.32,.21);
     const panels=[];
     for(const s of [-1,1]){
-      const leaf=active ? group(scene,x,0,-7.51) : door;
+      const leaf=active ? group(scene,x,.018,-7.51) : door;
       panels.push(leaf);
       if(active){
         leaf.name=`14 / ${s}`;
         // Even the raised digits and vents must fit between the wall and
         // the two fixed pocket faces when the leaves retract.
-        leaf.scale.z=.5;
+        leaf.scale.set(1,.98,.5);
         box(leaf,tar,s*.53,1.5,0,1.06,3,.12);
         const width=pocketEdge-1.04;
         const middle=s*(1.04+width/2);
         box(door,green,middle,1.5,.113,width,3,.056);
         box(door,oxide,middle,1.52,.154,width,.106,.025);
         box(door,iron,middle,.134,.154,width,.27,.025);
-        box(door,iron,s*(pocketEdge+.048),1.5,.007,.096,3,.279);
+        box(door,iron,s*(pocketEdge+endCap/2),1.5,.007,endCap,3,.279);
       }
       box(leaf,green,s*.52,1.48,.12,1.02,2.96,.14);
       box(door,iron,s*1.21,1.59,active ? .266 : .22,.29,3.22,active ? .268 : .36);
@@ -195,8 +196,8 @@ export function createFactory({scene,camera,sun}) {
     function update(t){
       const phase=(a,b)=>THREE.MathUtils.smoothstep(t,a,b);
       const open=phase(235.76,236.91)-phase(241.1,241.77);
-      panels[0].position.x=x-1.09*open;
-      panels[1].position.x=x+1.09*open;
+      panels[0].position.x=x-travel*open;
+      panels[1].position.x=x+travel*open;
       // The spring-loaded cover swings clear only after the bit is back in the pouch.
       cover.rotation.y=phase(219.07,219.79)*2.94;
       grip.position.y=1.3-.28*phase(235.35,235.71);
@@ -230,12 +231,12 @@ export function createFactory({scene,camera,sun}) {
   gate(wall,0,'12');
   const far=group(root,0,0,-7.55);
   // A real opening into a short service passage, including the painted bands.
-  const entryX=-1.39;
-  function split(mat,y,z,h,d,left,right,gap=pocketEdge){
+  const entryX=-1.39, wallDepth=.5, passageDepth=3.75;
+  function split(mat,y,z,h,d,left,right,gap=pocketEdge+endCap){
     for(const [a,b] of [[left,entryX-gap],[entryX+gap,right]])
       box(far,mat,(a+b)/2,y,z,b-a,h,d);
   }
-  split(masonry,1.5,-.25,3,.5,-7.95,22.51,1.04);
+  split(masonry,1.5,-wallDepth/2,3,wallDepth,-7.95,22.51,1.04);
   box(far,masonry,7.28,7.3,-.25,30.46,8.6,.5);
   box(far,masonry,7.28,-5.33,-.25,30.46,10.66,.5);
   split(green,.775,.021,1.55,.05,-12,12);
@@ -245,13 +246,24 @@ export function createFactory({scene,camera,sun}) {
   box(far,iron,entryX,-.024,.016,2.08,.06,.23);
   for(const z of [-.051,.068]) box(far,steel,entryX,.008,z,2.08,.008,.024);
   box(far,tar,entryX,1.5,-3.72,2.2,3,.15);
-  for(const s of [-1,1]) box(far,green,entryX+s*1.12,1.5,-2, .16,3,3.5);
+  // Butt the lining against the back of the masonry. Both share the same
+  // inside face, so any overlap flickers during the camera push.
+  for(const s of [-1,1]){
+    box(far,green,entryX+s*1.12,1.5,-(wallDepth+passageDepth)/2,.16,3,passageDepth-wallDepth);
+  }
   const access=gate(far,entryX,'14');
-  for(const x of [-6.7,-3.76,.21,3.02,5.8,8.22]) {
-    const postZ=Math.abs(x-entryX)<pocketEdge ? .28 : 0;
-    if(postZ) for(const y of [-.34,3.48,6.22]) box(far,iron,x,y,.096,.237,.24,.22);
-    box(far,steel,x,.7,.06+postZ,.24,12,.39);
-    for(let j=-3;j<7;j++) box(far,tar,x,j+.32,.07+postZ,.31,.138,.48);
+  // Close the top of each pocket beyond the lintel, visible from above.
+  const lintelHalf=3.13/2;
+  for(const side of [-1,1]){
+    box(far,tar,entryX+side*(lintelHalf+pocketEdge)/2,2.9875,.1025,
+      pocketEdge-lintelHalf,.025,.205);
+  }
+  for(const x of [-6.7,-4.08,.21,3.02,5.8,8.22]) {
+    const atPocket=Math.abs(x-entryX)<pocketEdge;
+    // Keep the impact face in place, but recess neither the post nor its bands into the track.
+    if(atPocket) for(const y of [-.34,3.48,6.22]) box(far,iron,x,y,.16,.237,.24,.32);
+    box(far,steel,x,.7,atPocket ? .425 : .06,.24,12,atPocket ? .22 : .39);
+    for(let j=-3;j<7;j++) box(far,tar,x,j+.32,atPocket ? .445 : .07,.31,.138,atPocket ? .29 : .48);
   }
   for(const shell of [wall,far]){
     const side=shell===wall ? -1 : 1;
@@ -280,8 +292,9 @@ export function createFactory({scene,camera,sun}) {
   for(const x of [2.59,2.28,2.13]) pipe(far,x===2.59 ? oxide : tar,x===2.59 ? .093 : .048,
     [x,.03,.162],[x,2.8,.162],[x+.3,3.34,.162],[6.72,3.34,.162]);
   for(const [x,y] of [[.73,2.15],[1.24,1.83],[1.86,2.61],[.86,2.69],[1.79,1.36]]){
-    box(far,tar,x,y,.089,.12,.134,.032).rotation.z=x;
-    splats.add(x,y,-7.42,.152,.18,.026,0,x,0x14100c,.82);
+    const z=Math.abs(x-entryX)<pocketEdge ? .28 : .089;
+    box(far,tar,x,y,z,.12,.134,.032).rotation.z=x;
+    splats.add(x,y,far.position.z+z+.041,.152,.18,.026,0,x,0x14100c,.82);
   }
   for(const x of [-.42,.5,1.17]) pipe(far,tar,.026,[x,3.97,.38],[x+.4,3.13,.46],[x+.94,2.82,.34],[x+1.5,3.9,.42]);
 

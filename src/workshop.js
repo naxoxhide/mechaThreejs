@@ -62,7 +62,7 @@ export function workshop(scene) {
   }
   // Scatter contiguous flakes rather than fine noise that would shimmer.
   function patina(base, edge, h=96, stripe=null) {
-    return surface(96,h,c=>{
+    const paint=surface(96,h,c=>{
       c.fillStyle=base;
       c.fillRect(0,0,96,h);
       if(stripe) stripe(c);
@@ -82,6 +82,9 @@ export function workshop(scene) {
         c.fillRect(x,y,2,random()*22);
       }
     });
+    // The base coat covers the whole canvas, even under translucent weathering.
+    paint.transparent=false;
+    return paint;
   }
   // Batch the fixed scenery by geometry and paint after construction.
   function batch(root) {

@@ -16,6 +16,7 @@ export function bayPlate({box,surface},panels,number) {
       c.fillRect(0,33,48,2);
       for(let j=0;j<40;j++) c.fillRect((j*43)%48,(j*j*13)%63,1+j%4,1);
     });
+    label.transparent=false;
     box(door,enamel.copper,side*.274,1.64,.21,.519,.711,.04);
     box(door,label,side*.274,1.64,.236,.496,.673,.015);
     for(const y of [1.36,1.93]) box(door,enamel.ivory,side*.47,y,.25,.023,.023,.016);

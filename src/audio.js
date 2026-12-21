@@ -4,7 +4,8 @@ import { dryClicks, shots } from './encounter.js';
 export function createAudio() {
   let context, master, bed, hiss;
   function tone(freq, level, duration=0, delay=0,output=master) {
-    if (!context) return;
+    // Never queue missed effects on a clock held at zero by autoplay policy.
+    if (!context || (duration && context.state!=='running')) return;
     const osc=context.createOscillator();
     const gain=context.createGain();
     const now=context.currentTime+delay;
@@ -18,20 +19,34 @@ export function createAudio() {
       osc.stop(now+duration);
     }
   }
-  function enable(sceneTime=0) {
+  function resume() {
+    if(context?.state==='suspended' || context?.state==='interrupted'){
+      context.resume().catch(()=>{}); // A later user gesture can retry.
+    }
+  }
+  function enable(sceneTime=0,notify=true) {
     if(!context) {
-      context=new AudioContext();
+      try { context=new AudioContext(); } catch { return false; }
       master=context.createGain();
       master.gain.value=0;
       master.connect(context.destination);
       bed=context.createGain();
       bed.connect(master);
-      for(const hz of [73.4,110,110.22,146.83]) tone(hz,.018,0,0,bed);
+      const startBed=()=>{
+        if(context.state!=='running') return;
+        context.removeEventListener('statechange',startBed);
+        for(const hz of [73.4,110,110.22,146.83]) tone(hz,.018,0,0,bed);
+      };
+      context.addEventListener('statechange',startBed);
+      startBed();
     }
     bed.gain.setTargetAtTime(ambience(sceneTime),context.currentTime,.02);
-    context.resume();
-    tone(659,.043,.24);
-    tone(880,.029,.31,.12);
+    resume();
+    if(notify){
+      tone(659,.043,.24);
+      tone(880,.029,.31,.12);
+    }
+    return true;
   }
   function setActive(active) {
     if(context) master.gain.setTargetAtTime(active?1:0,context.currentTime,.035);
@@ -40,7 +55,7 @@ export function createAudio() {
     return t>=242 || (t>=77 && t<170) ? .09 : 1;
   }
   function interference(progress){
-    if(!context) return;
+    if(context?.state!=='running') return;
     if(progress>=.7){
       bed.gain.setTargetAtTime(0,context.currentTime,.02);
       if(hiss){
@@ -93,6 +108,7 @@ export function createAudio() {
     }
   }
   function crossing(from,to,start,end){
+    if(!context) return;
     const hit=t=>start<t && end>=t;
     if(hit(77) || hit(170) || hit(242) || from===0){
       bed.gain.setTargetAtTime(ambience(end),context.currentTime,.4);
@@ -140,5 +156,5 @@ export function createAudio() {
     }
     if(hit(242.4)) tone(49,.11,1);
   }
-  return {enable,setActive,tick,crossing,interference,reply:()=>tone(523,.038,.28),dispose:()=>context?.close()};
+  return {enable,resume,setActive,tick,crossing,interference,reply:()=>tone(523,.038,.28),dispose:()=>context?.close()};
 }

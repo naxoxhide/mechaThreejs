@@ -42,13 +42,22 @@ export function createRoom(scene,camera) {
   const left=partition.x-1.18, right=partition.x+2.49;
   for (const [a,b] of [[-7.3,left],[right,2.46],[4.54,8.78]]) {
     const x=(a+b)/2, w=b-a;
-    box(fixed,wall,x,3.9,-4.22,w,8,.4);
-    box(fixed,green,x,.86,-3.99,w,1.72,.11);
-    box(fixed,rust,x,1.64,-3.915,w,.105,.04);
-    box(fixed,iron,x,.19,-3.91,w,.38,.18);
+    if(b===2.46 || a===4.54){
+      // Leave a channel between the two skins, including room for the windows.
+      box(fixed,wall,x,3.9,-4.06,w,8,.08);
+      box(fixed,wall,x,3.9,-4.395,w,8,.05);
+      const end=b===2.46 ? 1.14 : 5.86;
+      box(fixed,iron,end,1.5,-4.235,.08,3,.27);
+    } else box(fixed,wall,x,3.9,-4.22,w,8,.4);
+    // Stop the cladding at the outer edge of each .4-wide jamb.
+    const from=a===4.54 ? a+.4 : a, to=b===2.46 ? b-.4 : b;
+    const mid=(from+to)/2, span=to-from;
+    box(fixed,green,mid,.86,-3.99,span,1.72,.11);
+    box(fixed,rust,mid,1.64,-3.915,span,.105,.04);
+    box(fixed,iron,mid,.19,-3.91,span,.38,.18);
   }
   box(fixed,wall,(left+right)/2,5.77,-4.22,right-left,4.26,.4);
-  box(fixed,wall,3.5,5.5,-4.22,2.14,4.8,.4);
+  box(fixed,wall,3.5,5.5,-4.22,2.08,4.8,.4);
   for(const x of [-5.7,-.04,1.6,5.25,6.9]) {
     box(fixed,iron,x,3.4,-3.99,.066,7,.072);
     if(x===1.6 || x===5.25){
@@ -97,8 +106,8 @@ export function createRoom(scene,camera) {
 
   // Manual release and counterweighted pocket door.
   for(const x of [2.26,4.74]) {
-    box(fixed,frame,x,1.65,-3.865,.4,3.3,.48);
-    box(fixed,iron,x,1.65,-3.58,.28,3.3,.11);
+    box(fixed,frame,x,1.65,-3.8225,.4,3.3,.395);
+    box(fixed,iron,x,1.65,-3.575,.28,3.3,.10);
     for(const y of [.35,.6,2.64,2.9]) box(fixed,old,x,y,-3.51,.12,.115,.07);
   }
   box(fixed,tar,3.5,3.22,-3.81,3.08,.45,.61);
@@ -118,9 +127,11 @@ export function createRoom(scene,camera) {
   const status=bright(palette.amberLed);
   box(fixed,status,3.5,3.28,-3.47,.69,.074,.075);
   const doors=[-1,1].map(side=>{
-    const half=group(scene,3.5,0,-4.08);
+    const half=group(scene,3.5,.014,-4.285);
+    half.name=`Workshop / ${side}`;
+    half.scale.set(1,.95,.56);
     const x=side*.54;
-    box(half,green,x,1.56,0,1.066,3.12,.21);
+    box(half,green,x,1.56,0,1.08,3.12,.21);
     box(half,enamel,x,1.84,.12,.91,2.21,.095);
     box(half,rust,x,1.19,.18,.92,.145,.03);
     box(half,iron,x,2.28,.17,.68,.58,.11,.085);
@@ -154,8 +165,8 @@ export function createRoom(scene,camera) {
     const pull=.15*tug+.22*phase(38.68,39.17)+.4*phase(39.17,39.58);
     lever.position.y=track.position.y+.31-pull;
     const open=.074*phase(release.unlock,39.73)+.926*phase(39.94,release.open);
-    doors[0].position.x=3.5-open*1.12;
-    doors[1].position.x=3.5+open*1.12;
+    doors[0].position.x=3.5-open*1.21;
+    doors[1].position.x=3.5+open*1.21;
     // A status lamp, not another MANTIS: keep it below the phosphor threshold.
     status.color.setHex(t<release.unlock ? palette.amberLed : palette.greenLed).multiplyScalar(.22);
     spill.intensity=7.5*open;
@@ -207,7 +218,7 @@ function bridgeLanding(root,{box,group,lamp,pipe,patina,random},{frame,wall},spl
   for(let i=0;i<5;i++) for(let j=0;j<2;j++){
     box(root,wall,.6+i*1.2,-.064,-4.55-j*1.1,1.184,.128,1.083);
   }
-  box(root,iron,3.5,-.025,-4.08,2.12,.055,.16);
+  box(root,iron,3.5,-.025,-4.285,2.08,.064,.27);
   box(root,0x1d201e,1,-2.8,-9,11,.2,6);
   box(root,0x393c38,-.5,1,-10.75,12,8,.18);
   for(let i=-4;i<=4;i++){

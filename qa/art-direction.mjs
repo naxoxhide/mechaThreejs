@@ -8,19 +8,62 @@ const views=[
   [1440,900,659,412], [390,844,253,548], [844,390,844,390], [320,568,253,449]
 ];
 const chapters=[
-  {id:0,times:[7.5,8.2,14.84,24.43,40.46,43],answers:['locate','believe','listen']},
+  {id:0,times:[7.5,8.2,14.84,24.43,39.3,40.46,41.32,43],answers:['locate','believe','listen']},
   {id:1,times:[1.66,21.45,21.8,22.9,41.52,51,52.5,88,112,178,178.4,179.1,180.6,183.4,185,186.04,186.23,187.52,
-    190,191.7,197.69,214,231.9,233.32,234.47,235.43,238.23,251.7,252.56,253.6,255.25,257.46,278.8,
+    190,191.7,197.69,214,231.9,233.32,234.47,235.43,238.23,251.7,252.15,252.56,253.6,255.25,257.46,257.9,278.8,
     281,282.84,283.53,284.05],
     answers:['pilot','hand','kind','take','unsure']}
 ];
+
+// A fully retracted leaf must be invisible, even at the oblique camera angle.
+function hiddenLeaves({id,t}){
+  const {scene,draw,renderer}=window.artCheck.stage;
+  const leaves=[-1,1].map(s=>scene.getObjectByName(`${id?'14':'Workshop'} / ${s}`));
+  const gl=renderer.getContext();
+  function sample(){
+    draw(t);
+    const pixels=new Uint8Array(gl.drawingBufferWidth*gl.drawingBufferHeight*4);
+    gl.readPixels(0,0,gl.drawingBufferWidth,gl.drawingBufferHeight,gl.RGBA,gl.UNSIGNED_BYTE,pixels);
+    return pixels;
+  }
+  // Keep indirect shadows identical; compare only the visible surfaces.
+  const auto=renderer.shadowMap.autoUpdate;
+  try{
+    renderer.shadowMap.autoUpdate=false;
+    const before=sample();
+    for(const leaf of leaves) leaf.visible=false;
+    const after=sample();
+    return before.every((value,i)=>value===after[i]);
+  } finally {
+    for(const leaf of leaves) leaf.visible=true;
+    renderer.shadowMap.autoUpdate=auto;
+  }
+}
+
+// Hidden leaves alone don't catch two wall finishes fighting for the same
+// depth as the camera moves. Probe the jamb from inside the open passage.
+function checkJamb(id){
+  const {stage,THREE}=window.artCheck;
+  const walls=stage.scene.children.filter(o=>o.isInstancedMesh && o.geometry.type==='BoxGeometry');
+  const ray=new THREE.Raycaster();
+  for(const side of [-1,1]){
+    ray.ray.direction.set(side,0,0);
+    for(const z of id ? [-8.14,-8.02,-7.93,-7.82,-7.65] : [-4.07,-4.035,-3.97,-3.87]){
+      ray.ray.origin.set(id ? -1.39 : 3.5,1.42,z);
+      const [first,next]=ray.intersectObjects(walls,false);
+      if(!first || Math.abs(first.distance-1.04)>.001 || next && next.distance-first.distance<.0001){
+        throw Error(`Missing or overlapping jamb surfaces at side ${side}, z=${z}`);
+      }
+    }
+  }
+}
 
 // Only instrument the dev response inside this browser. No test clock or
 // debug controls are shipped to the player.
 async function instrument(route) {
   const response=await route.fetch();
   const body=(await response.text()).replace('stage.draw(time);',`stage.draw(time);
-    window.artCheck ??= {stage,seek(t,path){
+    window.artCheck ??= {stage,THREE,seek(t,path){
       paused=true;
       time=ambient=t;
       answers.splice(0,answers.length,...path);
@@ -59,6 +102,8 @@ try {
     await page.goto(`${url}/?scene=${id}`);
     await page.waitForFunction(()=>window.artCheck || !document.querySelector('#error').hidden);
     assert.deepEqual(errors,[]);
+    assert.equal(await page.locator('#sound').getAttribute('aria-pressed'),'true');
+    await page.evaluate(checkJamb,id);
     const capture=async(t,label=t)=>{
       await page.evaluate(async({t,answers})=>{
         window.artCheck.seek(t,answers);
@@ -68,7 +113,12 @@ try {
     };
     for(const [width,height,w,h] of views){
       await page.setViewportSize({width,height});
-      for(const t of times) await capture(t);
+      for(const t of times){
+        await capture(t);
+        if(t===(id?253.6:43)){
+          assert.ok(await page.evaluate(hiddenLeaves,{id,t}),`Visible door panel in scene ${id} at ${width}x${height}`);
+        }
+      }
       const {grid,shadows,grass,vines,splats,ortho}=await page.evaluate(()=>{
         const {scene,sun,camera,renderer,draw}=window.artCheck.stage;
         const before=scene.onBeforeRender;

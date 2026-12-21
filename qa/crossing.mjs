@@ -103,7 +103,14 @@ try {
     assert.equal(time,take?278.8:262.8);
     if(take) assert.equal(await saved(),null);
     else assert.equal((await saved()).weapon.charge,0);
-    if(take) await page.locator('#sound').click();
+    if(take){
+      const sound=page.locator('#sound');
+      assert.equal(await sound.getAttribute('aria-pressed'),'true');
+      await sound.click();
+      assert.equal(await sound.getAttribute('aria-pressed'),'false');
+      await sound.click();
+      assert.equal(await sound.getAttribute('aria-pressed'),'true');
+    }
     await page.keyboard.press(take?'3':'1');
     assert.match(await page.locator('.speech p').textContent(),take?/Por qué te importa/:/fue rápido/);
     // Both routes end on the same cut. On replay reduced motion must skip the raster.
