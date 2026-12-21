@@ -5,7 +5,9 @@ import { ANSWER_TIME, cameraCheck, release } from './recovery.js';
 const voice = ['Voz desconocida', 'Unknown voice'];
 const engineer = ['Elías', 'Elías'];
 const girl = ['Mecánica', 'Mechanic'];
-const line = (until, speaker, es, en, choices) => ({until,speaker,text:[es,en],choices});
+const line = (until, speaker, es, en, choices) => ({
+  until,speaker,text:[es,en],choices,radio:speaker===engineer
+});
 
 export function chapter(answers) {
   const [first, memory, door] = answers;

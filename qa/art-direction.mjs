@@ -8,8 +8,8 @@ const views=[
   [1440,900,659,412], [390,844,253,548], [844,390,844,390], [320,568,253,449]
 ];
 const chapters=[
-  {id:0,times:[7.5,14.84,24.43,40.46,43],answers:['locate','believe','listen']},
-  {id:1,times:[1.66,21.45,21.8,22.9,41.52,51,52.5,88,112,178.4,183.4,185,186.04,186.23,187.52,
+  {id:0,times:[7.5,8.2,14.84,24.43,40.46,43],answers:['locate','believe','listen']},
+  {id:1,times:[1.66,21.45,21.8,22.9,41.52,51,52.5,88,112,178,178.4,179.1,180.6,183.4,185,186.04,186.23,187.52,
     190,191.7,197.69,214,231.9,233.32,234.47,235.43,238.23,251.7,252.56,253.6,255.25,257.46,278.8,
     281,282.84,283.53,284.05],
     answers:['pilot','hand','kind','take','unsure']}
@@ -93,6 +93,7 @@ try {
     await page.emulateMedia({reducedMotion:'reduce'});
     if(id===1){
       await capture(21.8,'reduced-window');
+      await capture(179.1,'reduced-entry');
       await capture(187.52,'reduced-aim');
       await capture(191.7,'reduced-dodge');
       await capture(282.84,'reduced-cut');

@@ -7,6 +7,7 @@ import { foliage as greens, meadow } from './palette.js';
 import { createWater, waterline as level } from './sublevel.js';
 import { createVines } from './vines.js';
 import { createSplats } from './splats.js';
+import { PANE } from './patrol.js';
 
 // The upper shafts pass above the K-7. Project its silhouette onto the lower
 // panes along the sun rays; only the dust lit through those panes goes dark.
@@ -73,7 +74,7 @@ export function reclaimFactory(scene,root,{random,box,pipe,group},splats) {
       }
     }
   }
-  function vine(x,y,z,len) {
+  function vine(x,y,z,len,atGlass=false) {
     const grow=vines.strand(x,y,z,len);
     let last=-1;
     const offset=random()*5;
@@ -87,7 +88,9 @@ export function reclaimFactory(scene,root,{random,box,pipe,group},splats) {
       if(i-last>.28){
         last=i;
         const r=.14-.1*i/len;
-        splats.add(a,y-i,b,r,r*1.52,r*.9,0,.15,0x1d3821,.45);
+        // Static shading must not leave a ghost stem when the K-7 parts the vines.
+        const shade=atGlass ? 1-THREE.MathUtils.smoothstep(i,.35,1.12) : 1;
+        if(shade>0) splats.add(a,y-i,b,r,r*1.52,r*.9,0,.15,0x1d3821,.45*shade);
       }
       grow(a,y-i,b);
     }
@@ -95,14 +98,14 @@ export function reclaimFactory(scene,root,{random,box,pipe,group},splats) {
   for(let i=0;i<45;i++){
     const z=random()*16-7.4, x=random()*14-7;
     // Keep the flight path clear in projection as well as at the glass.
-    const gap=z>-5.65 && z<-1.95;
+    const gap=z>PANE.z0 && z<-1.95;
     const vineX=random()*.42-6.12, drop=random()*3.72+.84;
     vine(vineX,z>3.6 ? Math.max(5.17,4.65+drop) : 5.17,gap ? (z<-3.9 ? -5.86 : -1.67) : z,drop);
     const wallZ=-6.16+random()*.31,hang=random()*(x>.4 && x<2.93 ? 1.51 : 3.55)+.46;
     vine(x,x>-2.1 && x<2.9 ? Math.max(4.97,3.65+hang) : 4.97,wallZ,hang);
     if(Math.abs(z)>2.14){
       moss(-7.12,1.045,z,.64);
-      vine(-7.59,4.7,z,random()*2.7+.84);
+      vine(-7.59,4.7,z,random()*2.7+.84,z>PANE.z0 && z<PANE.z1);
     }
     if(i%2===0) moss(x,-2.63,-6.39,.65);
   }
@@ -200,10 +203,10 @@ export function reclaimFactory(scene,root,{random,box,pipe,group},splats) {
   }
   const grass=createGrass(scene,tufts,random);
   const breeze=createBreeze(vegetation,grass,vines.build());
-  return (t,reduced,blast)=>{
+  return (t,reduced,wake)=>{
     water(t,reduced);
     swim(t,reduced);
-    breeze(t,reduced,blast);
+    breeze(t,reduced,wake);
     drip(t,reduced);
     specks.position.set(reduced ? 0 : Math.sin(t*.28)*.59,reduced ? 0 : Math.cos(t*.46)*.25,0);
   };

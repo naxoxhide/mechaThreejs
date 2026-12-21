@@ -40,7 +40,7 @@ const YAW=[
 ];
 
 // Pane between the two surviving mullions.
-const PANE={x:-7.52, y0:1.77, y1:3.84, z0:-5.65, z1:-3.43};
+export const PANE={x:-7.52, y0:1.77, y1:3.84, z0:-5.65, z1:-3.43};
 PANE.cy=(PANE.y0+PANE.y1)/2;
 PANE.cz=(PANE.z0+PANE.z1)/2;
 const CRACK_T=178.0, BREAK_T=178.45;
@@ -204,6 +204,7 @@ export function createPatrol(scene,kit,camera) {
   });
   const cloud=dust.build('Ventanal / 3D Gaussians',{dynamic:true});
   scene.add(cloud);
+  const wake={x:PANE.x,z:PANE.cz,blast:0,swing:0};
 
   function update(t,ambient,reduced,pickup){
     spill.intensity=0;
@@ -216,7 +217,7 @@ export function createPatrol(scene,kit,camera) {
       for(const {shard} of shards) shard.visible=false;
       for(const {mark} of shots) mark.visible=false;
       for(const {m} of rings) m.visible=false;
-      return 0;
+      return null;
     }
     const p=sample(PATH,t);
     P.set(p[0],p[1],p[2]);
@@ -333,7 +334,14 @@ export function createPatrol(scene,kit,camera) {
         r.m.material.opacity=.5*(1-dt/1.4);
       }
     }
-    return age>0 && age<2 ? .28*Math.sin(age*7)*Math.exp(-2.6*age) : 0;
+    if(t<CRACK_T || t>182) return null;
+    wake.blast=age>0 ? .28*Math.sin(age*7)*Math.exp(-2.6*age) : 0;
+    // The nose parts the vines; hold them aside until the tail clears the pane.
+    const through=P.x-PANE.x;
+    const push=smooth(-.28,.03,through)*(1-smooth(.48,1.26,through));
+    const release=Math.max(0,t-180.35);
+    wake.swing=1.05*push-.4*Math.sin(release*6)*Math.exp(-release*2.6);
+    return wake;
   }
   return {drone,update};
 }

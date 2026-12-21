@@ -13,10 +13,12 @@ Los módulos y las capturas de este proyecto son autónomos.
 
 | Capítulo y tiempo narrativo | Qué debe leerse |
 | --- | --- |
+| 00 · 7,5–8,2 s | La voz desconocida aparece en menta. Desde «Soy Elías», el retrato, el nombre y la onda pasan a ámbar en ambas ramas. La pulsera de la mecánica sigue en menta. |
 | [00 · 14,84 s · 1440 × 900](referencias/0-1440-14.84.png) | Las manos y el comunicador sobre la ropa clara, las matas de hierba bajo los ventanales, la cámara dañada y la señalética del casillero. |
 | [01 · 1,66 s · 1440 × 900](referencias/1-1440-salida-taller.png) | El marco abierto del taller queda detrás de la mecánica sin cruzar su silueta. Se leen los apoyos de la pasarela vencida, la puerta 13 y el recorrido sumergido de S1. Anteriores: [cruce](referencias/1-1440-1.66.png) y [subnivel](referencias/1-1440-subnivel.png). |
 | [01 · 88 s · 390 × 844](referencias/1-390-mantis.png) | La pulsera de la mecánica es menta y la de Elías, ámbar. Se leen la herida, el arma y la celda. [Encuadre anterior al guion](referencias/1-390-22.9.png). |
 | 01 · 51–52,5 s | La mecánica se agacha junto al K-7 de la plataforma central. La mano recorre el borde de la perforación y deja el metal fundido a la vista. |
+| 01 · 178–181 s | La liana se aparta del K-7 al atravesar el cristal y oscila al pasar la cola. El anclaje no se mueve. |
 | 01 · 183,4–185 s | El haz rojo sube por el cuerpo y se estrecha sobre el pecho. El dron espera la decisión sin disparar. |
 | 01 · 186,23 y 191,7 s | En `take`, un disparo pasa sobre la mecánica al recoger el arma y otro cuando se agacha tras el segundo intento. |
 | [01 · 187,52 s · encuadre anterior](referencias/1-1440-celda.png) | Al apretar el gatillo, el cañón queda separado de la cabeza y apunta al K-7. La celda suelta permanece junto a Elías. |

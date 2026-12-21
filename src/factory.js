@@ -310,9 +310,9 @@ export function createFactory({scene,camera,sun}) {
   lamp(scene,0xffdea0,-4.55,1.88,.5,4.8,5.6);
   lamp(scene,0xf7d2a2,-2.41,1.83,-4.48,4.6,4.72);
   function update(t,ambient,reduced,pulse,pickup){
-    const blast=patrol.update(t,ambient,reduced,pickup);
+    const wake=patrol.update(t,ambient,reduced,pickup);
     shade();
-    movement(ambient,reduced,blast);
+    movement(ambient,reduced,wake);
     access.update(t);
     mantis.screen.material.color.setHex(palette.amberLed).multiplyScalar(.85+1.8*pulse);
     mantis.light.intensity=.19+.93*pulse;
