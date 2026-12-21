@@ -1,72 +1,72 @@
 import * as THREE from 'three';
+import { createRandom } from './workshop.js';
 
-// The first two leaks fall from the underside of the walkways. The other
-// two land on the concrete, where the smaller pools limit the ripple size.
+// One sample per leak and cycle. Rewinding or pausing never resamples a drop.
 export function createDrips(scene,level,splats,random) {
   const bead=new THREE.SphereGeometry(1,7,5);
-  const crest=new THREE.RingGeometry(.905,1,36);
-  const wideCrest=new THREE.RingGeometry(.845,1,32);
-  const water=()=>new THREE.MeshBasicMaterial({
-    color:0xc9e7de,transparent:true,depthWrite:false
-  });
-  function leak(x,z,flooded,first,period) {
-    const surface=new THREE.Group();
-    surface.position.set(x,flooded ? level : .017,z);
-    scene.add(surface);
-    if(!flooded){
-      for(let i=0;i<16;i++) splats.add(x+(random()-.5)*.65,.011,z+(random()-.5)*.55,
-        .186,.004,.12,i,0,i%4 ? 0x162421 : 0x819692,.65);
+  const drops=[],puddles=[];
+  function leak(x,z,rx,rz,first,period,height,center){
+    const impact=new THREE.Vector3(x,z,-1);
+    const id=drops.length+puddles.length+1;
+    const y=center ? .009 : level;
+    if(!center)drops.push(impact);
+    else {
+      puddles.push({center,impact,y});
+      // Keep the damp halo and the scenery's seeded scatter sequence.
+      for(let i=0;i<16;i++) splats.add(center.x+(random()-.5)*.65,.011,center.y+(random()-.5)*.55,
+        .186,.004,.12,i,0,i%4 ? 0x162421 : 0x819692,.065);
     }
-    const drop=new THREE.Mesh(bead,water());
-    const ring=new THREE.Mesh(flooded ? wideCrest : crest,water());
-    const echo=new THREE.Mesh(crest,water());
+    const drop=new THREE.Mesh(bead,new THREE.MeshBasicMaterial({
+      color:0xc9e7de,transparent:true,depthWrite:false
+    }));
     drop.name='Gota';
-    ring.name='Onda';
-    echo.name='Onda secundaria';
-    ring.rotation.x=echo.rotation.x=-Math.PI/2;
-    surface.add(drop,ring,echo);
-    const height=flooded ? -level-.4 : 3.65;
+    scene.add(drop);
     const fall=Math.sqrt(2*height/9.81);
-    const size=flooded ? .032 : .019;
-    const spread=flooded ? .46 : .31;
-    function ripple(mesh,age,duration,opacity) {
-      mesh.visible=age>=0 && age<duration;
-      if(!mesh.visible) return;
-      const u=age/duration;
-      mesh.scale.setScalar(.025+spread*u*(1.55-.55*u));
-      mesh.material.opacity=opacity*(1-u)**1.6;
-    }
+    const size=center ? .019 : .032;
+    let last,arrival;
     return (t,reduced)=>{
-      // Jitter the arrival, not the fall speed. The same clock drives the
-      // impact and both crests, even when paused or restarting mid-fall.
       const cycle=Math.round((t-first)/period);
-      const age=t-first-cycle*period-.83*Math.sin(cycle*2.37);
-      surface.visible=!reduced && age>=-fall && age<1.28;
-      if(!surface.visible) return;
-      drop.visible=age<.13;
+      if(cycle!==last){
+        last=cycle;
+        const sample=createRandom(Math.imul(cycle,0x9e3779b1)^Math.imul(id,0x85ebca6b));
+        const angle=sample()*Math.PI*2,radius=Math.sqrt(sample());
+        impact.x=x+rx*radius*Math.cos(angle);
+        impact.y=z+rz*radius*Math.sin(angle);
+        // Keep the whole fall and both crests inside the cycle's time slot.
+        arrival=first+cycle*period+(sample()-.5)*(period-3.1);
+      }
+      const age=t-arrival;
+      impact.z=!reduced && age>=0 && age<1.47 ? age : -1;
+      drop.visible=!reduced && age>=-fall && age<.13;
+      if(!drop.visible)return;
+      drop.position.set(impact.x,y,impact.y);
       if(age<0){
         const u=1+age/fall;
         const length=size*(1.1+2.2*u);
-        drop.position.y=height*(1-u*u)+length;
+        drop.position.y+=height*(1-u*u)+length;
         drop.scale.set(size,length,size);
         drop.material.opacity=.88*Math.min(1,5*u);
-      } else if(drop.visible){
+      } else {
         const u=age/.13;
-        drop.position.y=.06*Math.sin(u*Math.PI);
+        drop.position.y+=.06*Math.sin(u*Math.PI);
         drop.scale.setScalar(size*(1.5-u));
         drop.material.opacity=.84*(1-u);
       }
-      ripple(ring,age,1.28,.66);
-      ripple(echo,age-.19,.83,.34);
     };
   }
+  // Ellipses under three bridge runs and in the open bay, clear of S1's
+  // columns. The last two stay inside the wet cores on the upper landings.
   const leaks=[
-    leak(-.49,3.85,true,1.39,7.55),
-    leak(.58,-3.68,true,3.96,8.93),
-    leak(-1.18,1.26,false,2.62,6.42),
-    leak(1.17,-5.49,false,5.64,8.83)
+    leak(0,4.45,.63,1.76,1.39,6.75,-level-.4),
+    leak(0,-3.56,.63,.93,3.96,7.93,-level-.4),
+    leak(4.32,0,1.45,.59,2.55,8.31,-level-1.14),
+    leak(3.58,4.14,1.76,1.32,5.41,9.78,5.8),
+    // The rubble on the west and south edges leaves the middle off-centre.
+    leak(-1.13,1.22,.152,.075,2.62,6.42,3.65,new THREE.Vector2(-1.18,1.26)),
+    leak(1.17,-5.49,.235,.135,5.64,8.83,3.65,new THREE.Vector2(1.17,-5.49))
   ];
-  return (t,reduced)=>{
+  function update(t,reduced){
     for(const update of leaks) update(t,reduced);
-  };
+  }
+  return {drops,puddles,update};
 }

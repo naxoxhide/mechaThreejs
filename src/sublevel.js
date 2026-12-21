@@ -1,4 +1,3 @@
-import * as THREE from 'three';
 import { enamel, palette } from './palette.js';
 
 export const waterline=-2.48;
@@ -99,57 +98,4 @@ export function buildSublevel(root,kit,{bridge,gate,concrete,masonry,iron,oxide,
   box(root,masonry,13.55,(deck+floor)/2,0,1.9,deck-floor,3.2);
   box(root,concrete,13.55,deck-.08,0,1.96,.16,3.26);
   box(root,palette.shadow,0,floor-.15,0,88,.3,88);
-}
-
-// A thin, transparent surface over real geometry. Keep the surface before
-// the Gaussian window streaks and the impact rings, but after opaque fish.
-export function createWater(scene){
-  const clock={value:0};
-  // Stop at the two back walls. A plane extending behind them would show
-  // through the high windows and over the roof in the portrait crop.
-  const plane=new THREE.PlaneGeometry(52,52);
-  plane.translate(18.5,-18.45,0);
-  // Absorption beyond the first deck hides the shaft's foot without
-  // obscuring the grating, fish or submerged door.
-  const deep=new THREE.Mesh(plane,new THREE.MeshBasicMaterial({
-    color:0x071e21,transparent:true,opacity:.86,depthWrite:false,fog:false
-  }));
-  deep.rotation.x=-Math.PI/2;
-  deep.position.y=deck-.65;
-  deep.renderOrder=-4;
-  scene.add(deep);
-  const water=new THREE.Mesh(plane,new THREE.ShaderMaterial({
-    transparent:true,depthWrite:false,uniforms:{clock},
-    vertexShader:`
-      varying vec2 plane;
-      void main(){
-        vec4 p=modelMatrix*vec4(position,1.);
-        plane=p.xz;
-        gl_Position=projectionMatrix*viewMatrix*p;
-      }`,
-    fragmentShader:`
-      uniform float clock;
-      varying vec2 plane;
-      void main(){
-        float along=dot(plane,vec2(.633,-.774));
-        float across=dot(plane,vec2(.774,.633));
-        float wave=sin(across*8.+sin(along*2.4+clock)+clock*.67)
-                 +.6*sin(across*15.-along*.76-clock*.81);
-        float glint=smoothstep(1.36,1.6,wave);
-        float wall=max(abs(plane.x),abs(plane.y))-1.98;
-        float rim=1.-smoothstep(.02,.085,wall+.026*wave);
-        float deep=smoothstep(5.,12.,across);
-        vec3 tint=mix(vec3(.003,.028,.035),vec3(.002,.011,.014),deep);
-        float streaks=.5+.5*sin(.84*along+across*.62+sin(1.4*along));
-        tint+=glint*vec3(.026,.066,.058)*streaks*(1.-.8*deep);
-        tint+=rim*vec3(.026,.076,.058)*(.65+.35*wave);
-        gl_FragColor=vec4(tint,.45+.045*wave+.35*deep);
-      }`
-  }));
-  water.name='Agua / S1';
-  water.rotation.x=-Math.PI/2;
-  water.position.y=waterline;
-  water.renderOrder=-3;
-  scene.add(water);
-  return (t,reduced)=>{clock.value=reduced ? 0 : t;};
 }

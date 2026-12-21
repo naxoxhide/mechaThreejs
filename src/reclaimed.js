@@ -4,7 +4,8 @@ import { createDrips } from './drips.js';
 import { createBreeze } from './breeze.js';
 import { createGrass } from './grass.js';
 import { foliage as greens, meadow } from './palette.js';
-import { createWater, waterline as level } from './sublevel.js';
+import { waterline as level } from './sublevel.js';
+import { createWater } from './water.js';
 import { createVines } from './vines.js';
 import { createSplats } from './splats.js';
 import { PANE } from './patrol.js';
@@ -172,15 +173,15 @@ export function reclaimFactory(scene,root,{random,box,pipe,group},splats) {
     }
   }
 
-  const water=createWater(scene);
-  const swim=createFish(scene,level);
+  const {swim,wakes}=createFish(scene,level);
   for(let i=0;i<640;i++){
     const x=random()*21-9, z=random()*24-11;
     const warm=x<-2 && Math.abs(z)>2 && random()<.38;
     splats.add(x,level+.016,z,.043+random()*.23,.007,.013+random()*.028,.885,0,
       warm ? 0xd4a456 : i%2 ? 0x0e272a : 0x658677,warm ? .34 : .22);
   }
-  const drip=createDrips(scene,level,splats,random);
+  const drips=createDrips(scene,level,splats,random);
+  const water=createWater(scene,level,wakes,drips);
   const dust=new THREE.BufferGeometry();
   const motes=new Float32Array(165*3);
   for(let i=0;i<motes.length;i+=3){
@@ -204,10 +205,10 @@ export function reclaimFactory(scene,root,{random,box,pipe,group},splats) {
   const grass=createGrass(scene,tufts,random);
   const breeze=createBreeze(vegetation,grass,vines.build());
   return (t,reduced,wake)=>{
-    water(t,reduced);
     swim(t,reduced);
+    drips.update(t,reduced);
+    water(t,reduced);
     breeze(t,reduced,wake);
-    drip(t,reduced);
     specks.position.set(reduced ? 0 : Math.sin(t*.28)*.59,reduced ? 0 : Math.cos(t*.46)*.25,0);
   };
 }

@@ -252,11 +252,14 @@ export function createFactory({scene,camera,sun}) {
     box(far,green,entryX+s*1.12,1.5,-(wallDepth+passageDepth)/2,.16,3,passageDepth-wallDepth);
   }
   const access=gate(far,entryX,'14');
-  // Close the top of each pocket beyond the lintel, visible from above.
+  // The main view sees over the lintel; S1's reflection sees the underside
+  // of each pocket beyond the landing. Keep the sill below the sliding leaf.
   const lintelHalf=3.13/2;
   for(const side of [-1,1]){
     box(far,tar,entryX+side*(lintelHalf+pocketEdge)/2,2.9875,.1025,
       pocketEdge-lintelHalf,.025,.205);
+    box(far,tar,entryX+side*(1.04+pocketEdge)/2,.009,.1025,
+      pocketEdge-1.04,.01,.205);
   }
   for(const x of [-6.7,-4.08,.21,3.02,5.8,8.22]) {
     const atPocket=Math.abs(x-entryX)<pocketEdge;

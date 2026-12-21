@@ -11,7 +11,7 @@ on her MANTIS insists the explosion happened just two days ago.
 
 **How do you know if someone is listening to you or just answering?**
 
-![The mechanic checks her MANTIS in a sunlit workshop overgrown with vines.](public/the-last-signal.jpg)
+![The mechanic checks her MANTIS in a sunlit workshop overgrown with vines.](public/the-last-signal-en.jpg)
 
 ### How to play
 
@@ -116,7 +116,8 @@ Before adding a room, character or prop, see the [art direction guide and refere
 
 `src/crossing.js` controls framing and the mechanic's walk. `src/factory.js`
 builds the four bridges, the junction and the gates. `src/reclaimed.js` handles
-water, vegetation and Gaussians. `src/drones.js` and `src/remains.js` model
+vegetation and Gaussians. `src/water.js` renders the flooded deck and puddles;
+`src/drips.js` varies the impact positions and timing. `src/drones.js` and `src/remains.js` model
 the drones and the MANTIS on the body. `src/patrol.js` animates the K-7 and
 the glass. `src/escape.js` coordinates the hands, pistol, screwdriver and lever.
 
@@ -261,8 +262,10 @@ Los capítulos comparten `src/pixelPass.js`, `src/palette.js`, `src/grass.js`,
 #### Escena y tiempos del capítulo 01
 
 `src/crossing.js` dirige el encuadre y la marcha con la mecánica equipada;
-`src/factory.js` construye los cuatro puentes, el cruce y las puertas. El agua,
-la vegetación y las gaussianas están en `src/reclaimed.js`. Los drones y el
+`src/factory.js` construye los cuatro puentes, el cruce y las puertas.
+La vegetación y las gaussianas están en `src/reclaimed.js`. `src/water.js`
+dibuja el subnivel inundado y los charcos; `src/drips.js` varía los puntos
+de caída y los intervalos del goteo. Los drones y el
 MANTIS sobre los restos se modelan en `src/drones.js` y `src/remains.js`.
 `src/patrol.js` anima el K-7 y el cristal. `src/escape.js` coordina las
 manos, la pistola, el destornillador y la palanca durante la huida.

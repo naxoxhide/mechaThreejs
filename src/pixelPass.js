@@ -80,8 +80,9 @@ void main(){
   gl_FragColor=vec4(c,1.);
 }`;
 
-export function createPixelPass(renderer,scene,camera) {
+export function createPixelPass(renderer,scene,camera,{depth=false}={}) {
   const frame=new THREE.WebGLRenderTarget(1,1,{
+    depthTexture:depth ? new THREE.DepthTexture(1,1) : null,
     type:THREE.HalfFloatType,minFilter:THREE.NearestFilter,magFilter:THREE.NearestFilter
   });
   const post=new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.ShaderMaterial({

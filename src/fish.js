@@ -14,6 +14,7 @@ const TAIL_COLORS=[0xff7a4e,0xff8a5c,0xf96836,0xff7f52];
 
 export function createFish(scene,level) {
   const count=SCHOOLS.length*BODY_COLORS.length;
+  const wakes=Array.from({length:count},()=>new THREE.Vector4());
 
   // Cuerpo: elipsoide facetado afilado hacia la cola (silueta de guppy
   // en planta). Pocos segmentos para lectura low-poly a 10-15 px.
@@ -59,7 +60,7 @@ export function createFish(scene,level) {
   }
 
   const fish=new THREE.Object3D(), part=new THREE.Object3D();
-  return (time,reduced)=>{
+  function swim(time,reduced){
     const t=time*(reduced ? .3 : 1);
     for(let i=0;i<count;i++){
       const school=Math.floor(i/BODY_COLORS.length), j=i%BODY_COLORS.length;
@@ -69,6 +70,7 @@ export function createFish(scene,level) {
       const wag=Math.sin(t*6.3+i*2.17)*(reduced ? .18 : .54);
       fish.position.set(cx+r*ax*Math.sin(a),level-.11+.018*Math.sin(a*3),cz+r*az*Math.cos(a));
       fish.rotation.y=Math.atan2(az*Math.sin(a),ax*Math.cos(a))+.16*wag;
+      wakes[i].set(fish.position.x,fish.position.z,Math.cos(fish.rotation.y),-Math.sin(fish.rotation.y));
       fish.scale.setScalar(.75+.065*j);
       fish.updateMatrix();
       // Cuerpo: lenteja alargada, cabeza roma en +X.
@@ -100,5 +102,6 @@ export function createFish(scene,level) {
       batch.instanceMatrix.needsUpdate=true;
       batch.computeBoundingSphere();
     }
-  };
+  }
+  return {swim,wakes};
 }

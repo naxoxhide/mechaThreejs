@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright-core';
-import { HalfFloatType, NearestFilter, PCFShadowMap } from 'three';
+import { HalfFloatType, NearestFilter, PCFShadowMap, Scene } from 'three';
+import { createDrips } from '../src/drips.js';
+import { createRandom } from '../src/workshop.js';
+import { waterline } from '../src/sublevel.js';
 
 const url=process.argv[2] || 'http://localhost:4210';
 const views=[
@@ -9,11 +12,46 @@ const views=[
 ];
 const chapters=[
   {id:0,times:[7.5,8.2,14.84,24.43,39.3,40.46,41.32,43],answers:['locate','believe','listen']},
-  {id:1,times:[1.66,21.45,21.8,22.9,41.52,51,52.5,88,112,178,178.4,179.1,180.6,183.4,185,186.04,186.23,187.52,
+  {id:1,times:[1.66,12.78,21.45,21.8,22.9,41.52,51,52.5,53.22,87.44,88,112,178,178.4,179.1,180.6,183.4,185,186.04,186.23,187.52,
     190,191.7,197.69,214,231.9,233.32,234.47,235.43,238.23,251.7,252.15,252.56,253.6,255.25,257.46,257.9,278.8,
     281,282.84,283.53,284.05],
     answers:['pilot','hand','kind','take','unsure']}
 ];
+
+// Track complete falls, not just the ripple centres. A new sample mid-fall
+// would make the bead jump sideways or land somewhere other than its ring.
+function checkDrips(){
+  const scene=new Scene();
+  const {drops,puddles,update}=createDrips(scene,waterline,{add(){}},createRandom());
+  const impacts=[...drops,...puddles.map(p=>p.impact)];
+  const hits=impacts.map(()=>[]);
+  for(let frame=0;frame<90*30;frame++){
+    const t=frame/30;
+    update(t,false);
+    impacts.forEach(({x,y,z:age},i)=>{
+      if(age<0 || age>=1/30)return;
+      const bead=scene.children[i];
+      const pool=puddles[i-drops.length];
+      if(pool)assert.ok(Math.hypot(x-pool.center.x,y-pool.center.y)<.26,'Dry puddle edge');
+      for(const time of [t-.48,t,t]){
+        update(time,false);
+        assert.ok(bead.visible && bead.position.x===x && bead.position.z===y,'Drop missed ripple');
+      }
+      hits[i].push({t,x,y});
+    });
+  }
+  for(const events of hits){
+    assert.ok(new Set(events.map(e=>`${e.x.toFixed(2)},${e.y.toFixed(2)}`)).size>5,'Fixed drip site');
+    const intervals=events.slice(1).map((e,i)=>e.t-events[i].t);
+    assert.ok(Math.max(...intervals)-Math.min(...intervals)>.5,'Uniform drip timing');
+    const {t,x,y}=events[0];
+    update(t,true);
+    assert.ok(scene.children.every(o=>!o.visible) && impacts.every(p=>p.z<0),'Reduced motion');
+    update(t,false);
+    assert.ok(impacts.some(p=>p.x===x && p.y===y && p.z>=0),'Replay changed the impact');
+  }
+}
+checkDrips();
 
 // A fully retracted leaf must be invisible, even at the oblique camera angle.
 function hiddenLeaves({id,t}){
@@ -123,7 +161,8 @@ try {
         const {scene,sun,camera,renderer,draw}=window.artCheck.stage;
         const before=scene.onBeforeRender;
         let grid;
-        scene.onBeforeRender=()=>{
+        scene.onBeforeRender=(_renderer,_scene,view)=>{
+          if(view!==camera)return; // Do not measure the linear reflection texture.
           const {width,height,texture}=renderer.getRenderTarget();
           grid=[width,height,texture.minFilter,texture.magFilter,texture.type];
         };
@@ -142,6 +181,7 @@ try {
     }
     await page.emulateMedia({reducedMotion:'reduce'});
     if(id===1){
+      await capture(87.44,'reduced-puddle');
       await capture(21.8,'reduced-window');
       await capture(179.1,'reduced-entry');
       await capture(187.52,'reduced-aim');

@@ -28,7 +28,7 @@ export function createStage(canvas, framing, reduced) {
   scene.add(sun,bounce,new THREE.AmbientLight(palette.ambient,.73),
     new THREE.HemisphereLight(palette.sky,palette.ground,.66));
 
-  const pixels=createPixelPass(renderer,scene,camera);
+  const pixels=createPixelPass(renderer,scene,camera,{depth:!!framing});
   const right = new THREE.Vector3(1, 0, 0).applyQuaternion(camera.quaternion);
   const up = new THREE.Vector3(0, 1, 0).applyQuaternion(camera.quaternion);
   const eye = camera.position.clone();

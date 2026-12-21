@@ -36,6 +36,54 @@ y las vigas cruzan la superficie; la pérdida de contraste sugiere mayor
 profundidad sin iluminar las plantas inferiores. El plano general muestra
 ambos niveles; el acercamiento final vuelve a las muñecas y al MANTIS.
 
+## Agua de referencia: Ámbar y jade (opción C)
+
+Base visual elegida para futuras escenas con agua resguardada. El
+[plano general de S1](referencias/agua-ambar-jade-s1.png) y el
+[estudio animado con los peces](referencias/agua-ambar-jade.webp) son
+referencias de intención, no capturas de la versión publicada.
+
+- **En sombra**, conservar el azul petróleo y perder contraste con la
+  profundidad. En S1 se intuyen las barandillas y se lee el 13, pero no
+  se distingue el fondo del pozo.
+- **Donde entra el sol**, abrir zonas de jade translúcido. Los destellos
+  ámbar se rompen sobre la superficie; las cáusticas suaves recorren el
+  hormigón sumergido. El reparto 65 % ámbar / 35 % jade es una guía de
+  composición, no una mezcla uniforme de color.
+- **En movimiento**, anclar el reflejo al pie de cada apoyo y fragmentar
+  más el de las ventanas lejanas. Las gotas deforman el reflejo en ondas
+  que se apagan; los peces dejan estelas cortas. Usar el reloj ambiental
+  y respetar la pausa y el movimiento reducido.
+- **Al cambiar de escala**, conservar el origen de la luz, no el oleaje.
+  Un charco debe dejar ver el árido y las juntas del suelo. Evitar el
+  brillo propio, las olas continuas y las cáusticas de agua profunda.
+  [Referencia de los charcos](referencias/charcos-ambar-jade.png): junto a
+  los restos de los K-7 y a los pies de Elías, una película irregular de
+  agua refleja el entorno y tiene un borde húmedo más oscuro.
+- **Goteo.** Variar el intervalo y el lugar de cada caída bajo las pasarelas,
+  en el vano abierto y dentro de la parte mojada de cada charco. Una gota
+  genera dos ondas amortiguadas desde su punto de impacto. El reflejo se
+  deforma, pero las juntas del suelo no se desplazan. Evitar la lluvia
+  uniforme y las ondas blancas superpuestas a la piedra o al suelo seco.
+
+Comprobar el plano general y el acercamiento con la cámara ortográfica y
+la cuadrícula de píxel del capítulo. La primera lectura sigue siendo la
+mecánica y su MANTIS, no el brillo del agua.
+
+### Interacciones para futuras escenas
+
+Aplicarlas solo cuando el encuadre y el contacto físico las justifiquen.
+No son efectos obligatorios en todos los planos.
+
+- Al pisar un charco, levantar una salpicadura pequeña al apoyar la suela
+  y dejar huellas húmedas cada vez más tenues sobre el hormigón seco.
+- Reflejar el menta o el ámbar del MANTIS cuando se acerca al agua.
+  El rojo del sensor K-7 puede anunciar su llegada antes de que el dron
+  entre en cuadro. Los destellos del plasma duran lo mismo que el disparo.
+- Bajo un vuelo rasante, agitar solo el agua cercana. Al caer cristales,
+  romper el reflejo en cada impacto y dispersar brevemente a los peces
+  próximos. Dejar que el agua recupere la calma entre eventos.
+
 ## Acabado común
 
 - [Escenario](../src/stage.js): cámara ortográfica en picado, sin antialiasing,
