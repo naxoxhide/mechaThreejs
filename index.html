@@ -1,19 +1,57 @@
 <!doctype html>
 <html lang="es">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#0d1413" />
-    <meta
-      name="description"
-      content="Despertar del mecha — diorama HD-2D retrofuturista: un mecha oxidado despierta en una cabina de mantenimiento al atardecer."
-    />
-    <title>Despertar del mecha</title>
-    <link rel="icon" href="data:," />
-    <link rel="stylesheet" href="/src/style.css" />
-  </head>
-  <body>
-    <canvas id="scene" role="img" aria-label="Una chica programa un robot en un hangar invadido por la vegetación. Tras dos intentos fallidos el robot se incorpora y la mira."></canvas>
-    <script type="module" src="/src/main.js"></script>
-  </body>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#091515">
+  <title>The Last Signal — Una historia interactiva de ciencia ficción</title>
+  <meta name="description" content="Una mecánica despierta en una fábrica en ruinas. Una voz familiar contesta por radio. Tú eliges qué decirle. ¿Te escucha o solo te responde?">
+  <link rel="canonical" href="https://naxoxhide.github.io/mechaThreejs/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="es_CL">
+  <meta property="og:url" content="https://naxoxhide.github.io/mechaThreejs/">
+  <meta property="og:title" content="The Last Signal — Una historia interactiva de ciencia ficción">
+  <meta property="og:description" content="Una mecánica despierta en una fábrica en ruinas. Una voz familiar contesta por radio. Tú eliges qué decirle. ¿Te escucha o solo te responde?">
+  <meta property="og:image" content="https://naxoxhide.github.io/mechaThreejs/the-last-signal.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="La mecánica mira su comunicador bajo la luz de un ventanal cubierto de lianas. A su lado se lee The Last Signal.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="The Last Signal — Una historia interactiva de ciencia ficción">
+  <meta name="twitter:description" content="Una mecánica despierta en una fábrica en ruinas. Una voz familiar contesta por radio. Tú eliges qué decirle. ¿Te escucha o solo te responde?">
+  <meta name="twitter:image" content="https://naxoxhide.github.io/mechaThreejs/the-last-signal.jpg">
+  <meta name="twitter:image:alt" content="La mecánica mira su comunicador bajo la luz de un ventanal cubierto de lianas. A su lado se lee The Last Signal.">
+  <link rel="icon" href="./signal.svg">
+</head>
+<body>
+  <main>
+    <canvas id="scene" role="img"></canvas>
+    <header>
+      <div class="brand">
+        <img src="./signal.svg" alt="">
+        <div><h1>The Last Signal</h1><h2></h2></div>
+      </div>
+      <nav>
+        <button id="sound">
+          <svg viewBox="0 0 24 24"><path d="M2 9h4l6-5v16l-6-5H2z" fill="currentColor" stroke="none"/><path class="off" d="m16 9 6 6m0-6-6 6"/><path class="on" d="M16 8q4 4 0 8m3-11q7 7 0 14"/></svg>
+        </button>
+        <button id="pause">
+          <svg viewBox="0 0 24 24" fill="currentColor" stroke-width="0"><path class="off" d="M6 4h4v16H6zM14 4h4v16h-4z"/><path class="on" d="M6 4v16l14-8z"/></svg>
+        </button>
+        <div class="languages"><button lang="es" aria-label="Español">ES</button><button lang="en" aria-label="English">EN</button></div>
+      </nav>
+    </header>
+    <section id="dialogue" hidden>
+      <div class="transmission">
+        <div class="portrait" aria-hidden="true"><canvas width="56" height="52" id="portrait"></canvas></div>
+        <div class="speech" role="status" aria-atomic="true"><h3></h3><p></p></div>
+        <div class="wave" aria-hidden="true"></div>
+      </div>
+      <div id="replies"></div>
+    </section>
+    <p id="error" hidden></p>
+  </main>
+  <script type="module" src="./src/main.js"></script>
+</body>
 </html>

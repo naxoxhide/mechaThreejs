@@ -1,45 +1,155 @@
-/* despertar-mecha — lienzo a pantalla completa, sin UI superpuesta.
-   La escena es la protagonista: solo existe el canvas. */
+@import '@fontsource/silkscreen/latin-700.css';
+@import '@fontsource/ibm-plex-mono/latin-500.css';
+@import '@fontsource/chakra-petch/latin-500.css';
 
 :root {
-  --bg: #0d1413; /* verde petróleo casi negro, coherente con las sombras */
+  --gold:#ffb35e;
+  --paper:#fff6de;
+  --mint:#8ef4cc;
+  --line:#50887b;
+  --mono:'IBM Plex Mono',monospace;
+  --cut:polygon(0 6px,6px 6px,6px 0,calc(100% - 6px) 0,calc(100% - 6px) 6px,100% 6px,100% calc(100% - 6px),calc(100% - 6px) calc(100% - 6px),calc(100% - 6px) 100%,6px 100%,6px calc(100% - 6px),0 calc(100% - 6px));
+  font-family:'Chakra Petch',sans-serif;
+  color:var(--paper);
+  background:#0d1413;
 }
-
-html,
-body {
-  margin: 0;
-  padding: 0;
-  height: 100%;
-  overflow: hidden;
-  background: var(--bg);
+* {box-sizing:border-box}
+body,h1,h2,h3,p {margin:0}
+main,#scene,main::after {position:fixed;inset:0;width:100%;height:100%}
+#scene,.portrait canvas {image-rendering:pixelated}
+main::after {
+  content:""; pointer-events:none;
+  /* The canvas owns the vignette. Shade only the header for legibility. */
+  background:linear-gradient(#0d14139c,transparent min(120px,21vh));
 }
-
-body {
-  /* 100dvh cubre barras dinámicas en móvil; fallback a vh */
-  height: 100vh;
-  height: 100dvh;
-  /* neutro: sin acentos de selección ni cursor decorativo */
-  cursor: default;
-  -webkit-tap-highlight-color: transparent;
-  user-select: none;
-  -webkit-user-select: none;
+header,nav,.languages,.brand,.transmission,.wave {display:flex;align-items:center}
+header {
+  position:absolute;z-index:1;
+  inset:max(env(safe-area-inset-top),3.8vh) 3.15vw auto;
+  justify-content:space-between;
+  text-shadow:0 2px 2px #020c10,0 1px 14px #031318;
 }
-
-#scene {
-  display: block;
-  width: 100vw;
-  height: 100vh;
-  height: 100dvh;
-  /* Con viewport-fit=cover el canvas cubre el notch; no hay UI que
-     proteger con safe-area, así que ocupa la pantalla completa. */
-  /* clave del look HD-2D: upscale nearest del render a 1/3 */
-  image-rendering: pixelated;
-  image-rendering: crisp-edges; /* Firefox antiguo */
-  touch-action: none; /* sin gestos del navegador sobre el canvas */
-  outline: none;
+.brand {gap:15px}
+.brand img {width:47px;filter:drop-shadow(1px 2px 1px #031516)}
+h1 {font:700 clamp(18px,1.7vw,29px)/1 'Silkscreen',monospace;letter-spacing:-.07em;white-space:nowrap;margin-left:-2px}
+h2,h3 {font:500 13px/1.3 var(--mono);text-transform:uppercase;letter-spacing:.13em}
+h2 {color:var(--gold);margin-top:7px;font-size:12px}
+button {
+  cursor:pointer;position:relative;
+  font:500 14px var(--mono);color:inherit;
+  border:1px solid #8ea79c80;background:#0a1a1be0;
+  display:flex;align-items:center;justify-content:center;
+  padding:0;min-height:42px;min-width:42px;
+  -webkit-tap-highlight-color:transparent;
 }
-
-::selection {
-  background: transparent;
-  color: inherit;
+button:focus-visible {outline:2px solid var(--paper);outline-offset:3px}
+button:disabled {opacity:.5;cursor:default}
+nav {gap:10px}
+nav button {width:44px;height:44px}
+button svg {width:21px;stroke:currentColor;stroke-width:2;fill:none}
+#pause svg {stroke:none;fill:currentColor}
+[aria-pressed="true"] .off,[aria-pressed="false"] .on {display:none}
+.languages {margin-left:6px}
+.languages button {width:49px;color:#cad9cf}
+.languages button+button {border-left:none}
+.languages button[aria-pressed=true] {background:var(--gold);border-color:var(--gold);color:#192321}
+#dialogue {
+  position:absolute;z-index:1;left:50%;transform:translateX(-50%);
+  bottom:max(4.35vh,env(safe-area-inset-bottom));width:min(92vw,900px);
+  padding:21px 25px 23px;
+  clip-path:var(--cut);
+  background:linear-gradient(115deg,#85bcaa,#42685f 56%,#6da18f);
+}
+#dialogue::before {
+  content:"";position:absolute;z-index:-1;inset:2px;clip-path:var(--cut);
+  background:linear-gradient(102deg,#102628,#0a171b 65%,#102024);
+}
+.transmission {gap:22px}
+.portrait {flex:none;width:88px;border:1px solid #3a685e;outline:1px solid #081314;display:flex}
+.portrait canvas {width:100%}
+h3 {color:var(--mint);display:flex;align-items:center;gap:10px;font-size:14px}
+h3::before {content:"";width:7px;height:7px;background:currentColor;box-shadow:0 0 9px #77fdd881}
+.speech {flex:1}
+.speech p {font-size:clamp(19px,1.58vw,24px);line-height:1.24;margin-top:7px;text-wrap:pretty}
+.wave {height:36px;gap:3px;align-self:flex-start;margin-top:3px}
+.whisper .wave {transform:scaleY(.28);opacity:.55}
+.whisper .speech p {font-style:italic}
+.wave i {background:var(--mint);width:3px;animation:wave 1.3s ease-in-out infinite alternate}
+@keyframes wave {to{transform:scaleY(.34)}}
+body.paused .wave i {animation-play-state:paused}
+#replies:not(:empty) {display:flex;gap:14px;margin-top:18px}
+#replies button {
+  flex:1;text-align:left;justify-content:flex-start;
+  min-height:54px;gap:15px;
+  background:#162c2d;border:1px solid #45645f;padding:11px 17px;
+  font:500 17px/1.25 'Chakra Petch',sans-serif;
+}
+#replies span {font:500 14px var(--mono);color:var(--gold);border-right:1px solid #526058;padding-right:14px}
+.crossing main {background:#000}
+.complete .brand {visibility:hidden}
+.complete main::after {display:none}
+.shutdown:not(.paused) nav:not(:focus-within):not(:hover) {opacity:.38}
+.radio {--mint:#ffbe6f}
+.radio .portrait {border-color:#97754c}
+.radio h3::before {box-shadow:0 0 9px #ffab4877}
+#dialogue.readout {width:min(92vw,550px);padding:17px 23px;background:#9c7b4e}
+.readout .portrait,.readout .wave,.credits .portrait,.credits .wave {display:none}
+.readout h3 {color:var(--gold);border-bottom:1px dashed #887754;padding-bottom:8px}
+.readout .speech p {font:500 clamp(13px,1.25vw,17px)/1.52 var(--mono);white-space:pre-line;color:var(--mint)}
+#dialogue.credits {background:none;bottom:50%;transform:translate(-50%,50%);width:min(94vw,670px)}
+#dialogue.credits::before {background:none}
+.credits h3 {justify-content:center;color:var(--gold)}
+.credits h3::before {display:none}
+.credits .speech p {font:700 clamp(19px,3vw,36px)/1.25 'Silkscreen',monospace;text-align:center;margin:14px auto 22px}
+@media (hover:hover) {
+  nav button:enabled:hover,#replies button:enabled:hover {border-color:var(--gold);color:var(--gold);background:#2c3028}
+}
+#error {position:absolute;top:50%;width:100%;text-align:center}
+@media (max-width:760px) {
+  header {inset:max(env(safe-area-inset-top),20px) 4vw auto}
+  .brand {gap:7px}.brand img {width:30px}
+  h1 {font-size:clamp(13px,3.8vw,18px)}
+  h2 {font-size:10px;letter-spacing:.045em;margin-top:4px}
+  nav {gap:5px}nav button,.languages button {width:36px;min-width:32px;height:37px;min-height:36px;font-size:12px}
+  .languages {margin:0}button svg {width:17px}
+  #dialogue {bottom:max(3vh,env(safe-area-inset-bottom));padding:16px}
+  .transmission {gap:12px}
+  .portrait {width:58px}
+  h3 {font-size:11px;letter-spacing:.08em;gap:6px}
+  .speech p {font-size:17px;margin-top:4px}
+  .wave {display:none}
+  #replies:not(:empty) {gap:7px;margin-top:12px;flex-direction:column}
+  #replies button {min-height:45px;font-size:15px;padding:9px 11px;gap:11px}
+  #replies span {font-size:12px;padding-right:9px}
+}
+@media (max-width:380px) {
+  .brand img {display:none}
+  h2 {font-size:9px;letter-spacing:0}
+  .portrait {width:43px}
+  #dialogue {padding:13px}
+}
+@media (max-height:600px) and (orientation:landscape) {
+  #dialogue.readout {padding:8px 14px}
+  .readout h3 {padding-bottom:4px}
+  .readout .speech p {line-height:1.25}
+  .credits .speech,.readout .speech {display:block}
+  header {top:12px}
+  .brand img {width:32px}
+  h1 {font-size:16px}h2 {font-size:10px;margin-top:3px}
+  #dialogue {width:min(96vw,780px);bottom:10px;padding:10px 15px}
+  .portrait {width:43px}.transmission {gap:12px}
+  h3 {font-size:11px}.speech p {font-size:16px;margin-top:1px}
+  #replies:not(:empty) {flex-direction:row;gap:8px;margin-top:7px}
+  #replies button {font-size:14px;min-height:37px;padding:6px 10px;gap:9px}
+}
+@media (max-height:360px) and (orientation:landscape) {
+  .portrait,.wave {display:none}
+  .speech {display:flex;gap:12px;align-items:center}
+  h3 {flex:none;font-size:10px}
+  .speech p {font-size:14px}
+  #dialogue {padding:8px 12px;bottom:6px}
+  #replies button {font-size:13px}
+}
+@media (prefers-reduced-motion:reduce) {
+  .wave i {animation:none}
 }
